@@ -1,0 +1,2 @@
+# ไฟล์ .cmd ต้องเป็น CRLF เสมอ ไม่งั้น cmd.exe อ่านข้อความไทยพลาด
+*.cmd text eol=crlf
