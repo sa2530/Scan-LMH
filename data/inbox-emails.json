@@ -1,0 +1,277 @@
+{
+  "as_of": "2026-11-15",
+  "window_days": 7,
+  "note": "ชุด DEMO ในโฟลเดอร์ data เท่านั้น เหมือนดึง Inbox จาก Outlook ที่เชื่อมไว้แล้ว ใน 7 วันล่าสุด แล้วกรองบุ๊คกิ้ง เลื่อน ETA และขอ D/O ไม่ได้เก็บเนื้อจดหมายทั้งฉบับ",
+  "items": [
+    {
+      "id": "EM-DEMO-001",
+      "subject": "บุ๊คกิ้งใหม่ · BL-DEMO-5519 · MV DEMO HORIZON",
+      "from": "booking@demo-consignee.test",
+      "received": "2026-11-14",
+      "kind": "บุ๊คกิ้งใหม่",
+      "status": "ทำแล้ว",
+      "bl": "BL-DEMO-5519",
+      "container": "DEMU9090123",
+      "vessel": "MV DEMO HORIZON",
+      "voyage": "DZ-019",
+      "event_date": "2026-11-14",
+      "pol": "LCH",
+      "pod": "KHH",
+      "equipment": "40HQ",
+      "sender": "booking@demo-consignee.test",
+      "summary": "ขอจองตู้ 40HQ จาก LCH ไป KHH เที่ยว MV DEMO HORIZON DZ-019",
+      "links": [
+        {
+          "label": "DEMU9090123",
+          "href": "/lookup?q=DEMU9090123"
+        },
+        {
+          "label": "BL-DEMO-5519",
+          "href": "/lookup?q=BL-DEMO-5519"
+        },
+        {
+          "label": "ตารางเรือ DZ-019",
+          "href": "/schedule"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายบุ๊คกิ้ง ได้รับคำขอจอง BL-DEMO-5519 ตู้ DEMU9090123 เที่ยว MV DEMO HORIZON DZ-019 แล้ว จะประสานต่อตามขั้นตอน ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-004",
+      "subject": "บุ๊คกิ้งใหม่ · BL-DEMO-6620 · MV DEMO BREEZE",
+      "from": "booking@demo-consignee.test",
+      "received": "2026-11-13",
+      "kind": "บุ๊คกิ้งใหม่",
+      "status": "ใหม่",
+      "bl": "BL-DEMO-6620",
+      "container": "DEMU1011121",
+      "vessel": "MV DEMO BREEZE",
+      "voyage": "DB-007",
+      "event_date": "2026-11-13",
+      "pol": "BKK",
+      "pod": "PUS",
+      "equipment": "20GP",
+      "sender": "booking@demo-consignee.test",
+      "summary": "ขอจองตู้ 20GP จาก BKK ไป PUS เที่ยว MV DEMO BREEZE DB-007 ตู้ DEMU1011121",
+      "links": [
+        {
+          "label": "ตารางเรือ DB-007",
+          "href": "/schedule"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายบุ๊คกิ้ง ได้รับคำขอจอง BL-DEMO-6620 ตู้ DEMU1011121 เที่ยว MV DEMO BREEZE DB-007 แล้ว จะตรวจกับข้อมูลในพอร์ทัลก่อนบันทึก ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-005",
+      "subject": "บุ๊คกิ้งใหม่ · BL-DEMO-7731 · MV DEMO ANCHOR",
+      "from": "sales@demo-consignee.test",
+      "received": "2026-11-15",
+      "kind": "บุ๊คกิ้งใหม่",
+      "status": "รอตรวจ",
+      "bl": "BL-DEMO-7731",
+      "container": "DEMU2021223",
+      "vessel": "MV DEMO ANCHOR",
+      "voyage": "DA-055",
+      "event_date": "2026-11-15",
+      "pol": "LCH",
+      "pod": "SHA",
+      "equipment": "40HQ",
+      "sender": "sales@demo-consignee.test",
+      "summary": "ขอจองตู้ 40HQ จาก LCH ไป SHA เที่ยว MV DEMO ANCHOR DA-055 ตู้ DEMU2021223",
+      "links": [
+        {
+          "label": "ตารางเรือ DA-055",
+          "href": "/schedule"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายขาย ได้รับคำขอจอง BL-DEMO-7731 ตู้ DEMU2021223 เที่ยว MV DEMO ANCHOR DA-055 แล้ว จะตรวจรายการก่อนยืนยัน ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-006",
+      "subject": "แจ้งปรับ ETA · MV DEMO WAVE เที่ยว DY-046",
+      "from": "ops@demo-line.test",
+      "received": "2026-11-13",
+      "kind": "เลื่อน ETA",
+      "status": "ทำแล้ว",
+      "bl": "",
+      "container": "",
+      "vessel": "MV DEMO WAVE",
+      "voyage": "DY-046",
+      "event_date": "2026-11-18",
+      "pol": "",
+      "pod": "",
+      "equipment": "",
+      "sender": "ops@demo-line.test",
+      "summary": "เรือ MV DEMO WAVE เที่ยว DY-046 แจ้งปรับวันถึงเป็น 18 พ.ย. 2026 จากแผนเดิม 16 พ.ย. 2026",
+      "links": [
+        {
+          "label": "ตารางเรือ DY-046",
+          "href": "/schedule"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายปฏิบัติการ ได้รับแจ้งปรับ ETA ของ MV DEMO WAVE เที่ยว DY-046 เป็น 18 พ.ย. 2026 แล้ว ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-002",
+      "subject": "ขอเลื่อน ETA · MV DEMO WAVE เที่ยว DY-046",
+      "from": "ops@demo-line.test",
+      "received": "2026-11-15",
+      "kind": "เลื่อน ETA",
+      "status": "รอตรวจ",
+      "bl": "",
+      "container": "",
+      "vessel": "MV DEMO WAVE",
+      "voyage": "DY-046",
+      "event_date": "2026-11-19",
+      "pol": "",
+      "pod": "",
+      "equipment": "",
+      "sender": "ops@demo-line.test",
+      "summary": "เรือ MV DEMO WAVE เที่ยว DY-046 ขอเลื่อนวันถึงเป็น 19 พ.ย. 2026 จากที่เคยแจ้ง 18 พ.ย. 2026",
+      "links": [
+        {
+          "label": "ตารางเรือ DY-046",
+          "href": "/schedule"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายปฏิบัติการ ได้รับแจ้งเลื่อน ETA ของ MV DEMO WAVE เที่ยว DY-046 เป็น 19 พ.ย. 2026 แล้ว จะตรวจตารางในพอร์ทัลก่อนอัปเดต ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-007",
+      "subject": "ขอเลื่อน ETA · MV DEMO HARBOR เที่ยว DH-033",
+      "from": "ops@demo-line.test",
+      "received": "2026-11-14",
+      "kind": "เลื่อน ETA",
+      "status": "ใหม่",
+      "bl": "",
+      "container": "",
+      "vessel": "MV DEMO HARBOR",
+      "voyage": "DH-033",
+      "event_date": "2026-11-24",
+      "pol": "",
+      "pod": "",
+      "equipment": "",
+      "sender": "ops@demo-line.test",
+      "summary": "เรือ MV DEMO HARBOR เที่ยว DH-033 ขอเลื่อนวันถึงเป็น 24 พ.ย. 2026 จากแผนเดิม 20 พ.ย. 2026",
+      "links": [
+        {
+          "label": "ตารางเรือ DH-033",
+          "href": "/schedule"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายปฏิบัติการ ได้รับแจ้งเลื่อน ETA ของ MV DEMO HARBOR เที่ยว DH-033 เป็น 24 พ.ย. 2026 แล้ว จะเทียบกับตารางในพอร์ทัล ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-008",
+      "subject": "ยืนยัน ETA · MV DEMO STAR เที่ยว DS-012",
+      "from": "ops@demo-line.test",
+      "received": "2026-11-15",
+      "kind": "เลื่อน ETA",
+      "status": "ทำแล้ว",
+      "bl": "",
+      "container": "",
+      "vessel": "MV DEMO STAR",
+      "voyage": "DS-012",
+      "event_date": "2026-11-18",
+      "pol": "",
+      "pod": "",
+      "equipment": "",
+      "sender": "ops@demo-line.test",
+      "summary": "เรือ MV DEMO STAR เที่ยว DS-012 ยืนยันวันถึงเป็น 18 พ.ย. 2026 ตามที่อัปเดตในพอร์ทัลแล้ว",
+      "links": [
+        {
+          "label": "ตารางเรือ DS-012",
+          "href": "/schedule"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายปฏิบัติการ ได้รับยืนยัน ETA ของ MV DEMO STAR เที่ยว DS-012 เป็น 18 พ.ย. 2026 ซึ่งตรงกับข้อมูลในพอร์ทัล ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-003",
+      "subject": "ด่วน · ขอ D/O · ตู้ DEMU2468013 ใบ BL-DEMO-3301",
+      "from": "docs@demo-consignee.test",
+      "received": "2026-11-15",
+      "kind": "ขอ D/O",
+      "status": "ใหม่",
+      "bl": "BL-DEMO-3301",
+      "container": "DEMU2468013",
+      "vessel": "MV DEMO CURRENT",
+      "voyage": "DC-021",
+      "event_date": "2026-11-15",
+      "pol": "LCH",
+      "pod": "PUS",
+      "equipment": "20GP",
+      "sender": "docs@demo-consignee.test",
+      "summary": "ด่วน · ขอใบ D/O เพื่อรับสินค้า ตู้ DEMU2468013 ใบ BL-DEMO-3301 เที่ยว MV DEMO CURRENT DC-021",
+      "links": [
+        {
+          "label": "DEMU2468013",
+          "href": "/lookup?q=DEMU2468013"
+        },
+        {
+          "label": "BL-DEMO-3301",
+          "href": "/lookup?q=BL-DEMO-3301"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายเอกสาร ได้รับคำขอ D/O ของตู้ DEMU2468013 ใบ BL-DEMO-3301 แล้ว จะตรวจสถานะตู้ในพอร์ทัลก่อนดำเนินการ ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-009",
+      "subject": "ขอ D/O · ตู้ DEMU1234567 ใบ BL-DEMO-1042",
+      "from": "docs@demo-consignee.test",
+      "received": "2026-11-14",
+      "kind": "ขอ D/O",
+      "status": "รอตรวจ",
+      "bl": "BL-DEMO-1042",
+      "container": "DEMU1234567",
+      "vessel": "MV DEMO WAVE",
+      "voyage": "DY-046",
+      "event_date": "2026-11-14",
+      "pol": "BKK",
+      "pod": "PUS",
+      "equipment": "40HQ",
+      "sender": "docs@demo-consignee.test",
+      "summary": "ขอใบ D/O ตู้ DEMU1234567 ใบ BL-DEMO-1042 เที่ยว MV DEMO WAVE DY-046",
+      "links": [
+        {
+          "label": "DEMU1234567",
+          "href": "/lookup?q=DEMU1234567"
+        },
+        {
+          "label": "BL-DEMO-1042",
+          "href": "/lookup?q=BL-DEMO-1042"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายเอกสาร ได้รับคำขอ D/O ของตู้ DEMU1234567 ใบ BL-DEMO-1042 แล้ว จะตรวจสถานะตู้ก่อนออกใบ ชุดนี้เป็น DEMO เท่านั้น"
+    },
+    {
+      "id": "EM-DEMO-010",
+      "subject": "ขอ D/O · ตู้ DEMU8880001 ใบ BL-DEMO-4408",
+      "from": "docs@demo-consignee.test",
+      "received": "2026-11-12",
+      "kind": "ขอ D/O",
+      "status": "ทำแล้ว",
+      "bl": "BL-DEMO-4408",
+      "container": "DEMU8880001",
+      "vessel": "MV DEMO HARBOR",
+      "voyage": "DH-033",
+      "event_date": "2026-11-12",
+      "pol": "BKK",
+      "pod": "SHA",
+      "equipment": "40HQ",
+      "sender": "docs@demo-consignee.test",
+      "summary": "ขอใบ D/O ตู้ DEMU8880001 ใบ BL-DEMO-4408 เที่ยว MV DEMO HARBOR DH-033",
+      "links": [
+        {
+          "label": "DEMU8880001",
+          "href": "/lookup?q=DEMU8880001"
+        },
+        {
+          "label": "BL-DEMO-4408",
+          "href": "/lookup?q=BL-DEMO-4408"
+        }
+      ],
+      "draft_reply": "เรียน ฝ่ายเอกสาร ออกใบ D/O ของตู้ DEMU8880001 ใบ BL-DEMO-4408 ตามคำขอแล้ว ชุดนี้เป็น DEMO เท่านั้น"
+    }
+  ]
+}

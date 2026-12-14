@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เอกสารแสกนแหลมฉบัง · Shipping Ops Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/pages/lcb-scan.css">
+</head>
+<body>
+  <header class="hero hero--ship">
+    <div class="hero__inner hero__row">
+      <div class="hero__text">
+        <p class="hero__eyebrow">
+          <a class="back" href="/">&larr; Shipping Ops Portal</a>
+          <span class="chip chip--demo" id="srcChip">DEMO</span>
+          <span id="asOf">วันอ้างอิง …</span>
+        </p>
+        <p class="hero__line">HEUNG A LINE (BKK)</p>
+        <h1 class="hero__title">เอกสารแสกนแหลมฉบัง</h1>
+        <p class="hero__sub">เอกสาร D/O ที่ส่งไปที่แหลมฉบัง 7 วันล่าสุด อ่านเฉพาะเลข B/L จากไฟล์แนบ บอกวัน เวลาที่ส่ง และแผ่นที่ ค้นหาได้ด้วยเลข B/L</p>
+      </div>
+
+      <figure class="ship" aria-label="ภาพเรือคอนเทนเนอร์ HEUNG A LINE (BKK)">
+        <svg id="shipSvg" viewBox="0 0 580 250" role="img" aria-labelledby="shipTitle">
+          <title id="shipTitle">เรือคอนเทนเนอร์ HEUNG A LINE (BKK)</title>
+          <defs>
+            <clipPath id="hullClip"><path id="hullShape" d="M36 128 H506 L558 102 L530 192 H58 L36 178 Z"/></clipPath>
+            <linearGradient id="seaFade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".1" stop-color="#fff" stop-opacity="1"/>
+              <stop offset=".9" stop-color="#fff" stop-opacity="1"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="seaMask" maskUnits="userSpaceOnUse" x="0" y="0" width="580" height="250"><rect width="580" height="250" fill="url(#seaFade)"/></mask>
+            <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C9A227" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#C9A227" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <circle class="sun" cx="455" cy="70" r="62" fill="url(#sun)"/>
+
+          <g class="ship__body">
+            <!-- ตู้คอนเทนเนอร์ (สร้างด้วย JS ให้ตรงตำแหน่ง) -->
+            <g id="boxes"></g>
+
+            <!-- ตัวเรือ -->
+            <g clip-path="url(#hullClip)">
+              <rect x="30" y="96" width="540" height="100" fill="#0F2A8D"/>
+              <rect x="30" y="126" width="540" height="4" fill="#EFF4F9"/>
+              <rect x="30" y="170" width="540" height="30" fill="#0a1d63"/>
+              <rect x="30" y="167" width="540" height="3.5" fill="#C9A227"/>
+            </g>
+            <text x="290" y="156" text-anchor="middle" class="hull-text">HEUNG A LINE (BKK)</text>
+
+            <!-- ห้องพักลูกเรือและสะพานเดินเรือ -->
+            <rect x="72" y="98" width="82" height="30" fill="#EFF4F9"/>
+            <rect x="80" y="72" width="68" height="26" fill="#ffffff"/>
+            <rect x="88" y="48" width="56" height="24" fill="#EFF4F9"/>
+            <rect x="84" y="44" width="64" height="5" fill="#0054A6"/>
+            <g fill="#0054A6">
+              <rect x="92" y="55" width="48" height="8" rx="1.5"/>
+              <rect x="86" y="80" width="10" height="7"/><rect x="100" y="80" width="10" height="7"/><rect x="114" y="80" width="10" height="7"/><rect x="128" y="80" width="10" height="7"/>
+              <rect x="78" y="106" width="10" height="7"/><rect x="92" y="106" width="10" height="7"/><rect x="106" y="106" width="10" height="7"/><rect x="120" y="106" width="10" height="7"/><rect x="134" y="106" width="10" height="7"/>
+            </g>
+            <!-- ปล่องควัน -->
+            <rect x="156" y="66" width="26" height="62" fill="#0054A6"/>
+            <rect x="156" y="82" width="26" height="9" fill="#C9A227"/>
+            <rect x="153" y="62" width="32" height="5" fill="#0F2A8D"/>
+            <!-- เสาอากาศ -->
+            <path d="M116 44 V22 M104 30 H128" stroke="#EFF4F9" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- คลื่นบังท้องเรือ -->
+          <g class="sea" mask="url(#seaMask)">
+            <path class="sea__a" d="M-40 186 C20 176 60 196 120 186 S240 176 300 186 S420 196 480 186 S600 176 660 186 V250 H-40Z" fill="rgba(0,84,166,.92)"/>
+            <path class="sea__b" d="M-40 200 C30 192 80 210 150 200 S270 190 340 200 S470 210 540 200 S620 192 660 200 V250 H-40Z" fill="rgba(15,42,141,.95)"/>
+          </g>
+        </svg>
+        <figcaption class="ship__cap">HEUNG A LINE (BKK)</figcaption>
+      </figure>
+    </div>
+
+    <svg class="hero__waves" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave wave--a" d="M0 40 C150 10 300 70 450 40 S750 10 900 40 S1100 70 1200 40 V80 H0Z"/>
+      <path class="wave wave--b" d="M0 55 C200 30 350 80 600 55 S950 30 1200 55 V80 H0Z"/>
+    </svg>
+  </header>
+
+  <main class="wrap" id="main">
+    <section class="finder" aria-labelledby="finderLabel">
+      <label class="finder__label" for="q" id="finderLabel">ค้นหาด้วยเลข B/L</label>
+      <form class="finder__box" id="finderForm" role="search" autocomplete="off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" inputmode="text" autocomplete="off" spellcheck="false" placeholder="พิมพ์เลข B/L หรือบางส่วน เช่น 3301" aria-describedby="finderHint">
+        <button type="button" class="finder__clear" id="clear" hidden aria-label="ล้างคำค้นหา">ล้าง</button>
+        <button type="submit" class="finder__go" id="go">ตรวจสอบ</button>
+      </form>
+      <p class="finder__hint" id="finderHint" aria-live="polite">กำลังอ่านข้อมูล …</p>
+      <div class="range" id="range" hidden><span id="rangeText"></span> <button type="button" class="btn btn--ghost" id="back7">กลับไป 7 วัน</button></div>
+      <div class="verdict" id="verdict" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <div class="progress" id="progress" hidden role="status" aria-live="polite">
+      <div class="progress__text" id="progressText"></div>
+      <div class="progress__bar" aria-hidden="true"><div class="progress__fill" id="progressFill"></div></div>
+    </div>
+
+    <section class="sums" aria-label="สรุป" id="sums"></section>
+
+    <div class="notice" id="notice" role="status" hidden></div>
+
+    <section aria-labelledby="listTitle" class="results">
+      <h2 class="section-title" id="listTitle">รายการเอกสารที่สแกนแล้ว</h2>
+      <div class="tablewrap">
+        <table class="docs" id="docs">
+          <thead>
+            <tr><th scope="col">เลข B/L</th><th scope="col">ส่งไปแหลมฉบัง (วัน · เวลา)</th><th scope="col">แผ่นที่</th><th scope="col">สถานะ</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="limit" id="limit" hidden></p>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+
+    <p class="foot" id="foot"></p>
+  </main>
+
+  <script src="/pages/lcb-scan.js"></script>
+</body>
+</html>

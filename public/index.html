@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shipping Ops Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__inner">
+      <p class="hero__eyebrow"><span class="chip chip--demo">DEMO</span> <span id="asOf">วันอ้างอิง …</span></p>
+      <h1 class="hero__title">Shipping Ops Portal</h1>
+      <p class="hero__sub">เลือกงานที่จะทำวันนี้ จากเมนูด้านล่าง</p>
+    </div>
+    <svg class="hero__waves" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave wave--a" d="M0 40 C150 10 300 70 450 40 S750 10 900 40 S1100 70 1200 40 V80 H0Z"/>
+      <path class="wave wave--b" d="M0 55 C200 30 350 80 600 55 S950 30 1200 55 V80 H0Z"/>
+    </svg>
+  </header>
+
+  <main class="wrap" id="main">
+    <section aria-labelledby="h-main">
+      <h2 class="section-title" id="h-main">โมดูลหลัก</h2>
+      <div class="grid" id="gridMain" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="h-opt" class="section-opt">
+      <h2 class="section-title" id="h-opt">ตัวเลือก <span class="chip chip--soft">ต้องมีสิทธิ์</span></h2>
+      <div class="grid" id="gridOpt"></div>
+    </section>
+
+    <p class="foot" id="foot"></p>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

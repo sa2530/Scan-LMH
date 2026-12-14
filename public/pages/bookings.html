@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ติดตาม Booking · Shipping Ops Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/pages/bookings.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__inner">
+      <p class="hero__eyebrow">
+        <a class="back" href="/">&larr; Shipping Ops Portal</a>
+        <span class="chip chip--demo">DEMO</span>
+        <span id="asOf">วันอ้างอิง …</span>
+      </p>
+      <h1 class="hero__title">ติดตาม Booking</h1>
+      <p class="hero__sub">จดหมายบุ๊คกิ้งใหม่ 7 วันล่าสุด เทียบกับใบและตู้ในพอร์ทัล</p>
+    </div>
+    <svg class="hero__waves" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave wave--a" d="M0 40 C150 10 300 70 450 40 S750 10 900 40 S1100 70 1200 40 V80 H0Z"/>
+      <path class="wave wave--b" d="M0 55 C200 30 350 80 600 55 S950 30 1200 55 V80 H0Z"/>
+    </svg>
+  </header>
+
+  <main class="wrap" id="main">
+    <section class="sums" aria-label="สรุป" id="sums"></section>
+
+    <div class="tablebox">
+      <table class="bk" id="table">
+        <caption class="sr">ตารางบุ๊คกิ้งจากจดหมาย</caption>
+        <thead>
+          <tr>
+            <th scope="col">สถานะ</th>
+            <th scope="col">วันที่รับ</th>
+            <th scope="col">B/L</th>
+            <th scope="col">ตู้</th>
+            <th scope="col">เรือ</th>
+            <th scope="col">เที่ยว</th>
+            <th scope="col">ต้นทาง</th>
+            <th scope="col">ปลายทาง</th>
+            <th scope="col">ชนิดตู้</th>
+            <th scope="col">หมายเหตุ</th>
+            <th scope="col">ลิงก์</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="foot" id="foot"></p>
+  </main>
+
+  <script src="/pages/bookings.js"></script>
+</body>
+</html>

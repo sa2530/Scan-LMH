@@ -1,0 +1,114 @@
+{
+  "currency": "USD",
+  "valid_to": "2026-11-30",
+  "rows": [
+    {
+      "pol": "BKK",
+      "pod": "PUS",
+      "equipment": "20GP",
+      "rate": 820
+    },
+    {
+      "pol": "BKK",
+      "pod": "PUS",
+      "equipment": "40HC",
+      "rate": 1100
+    },
+    {
+      "pol": "BKK",
+      "pod": "PUS",
+      "equipment": "40HQ",
+      "rate": 1200
+    },
+    {
+      "pol": "BKK",
+      "pod": "SHA",
+      "equipment": "20GP",
+      "rate": 790
+    },
+    {
+      "pol": "BKK",
+      "pod": "SHA",
+      "equipment": "40HC",
+      "rate": 1050
+    },
+    {
+      "pol": "BKK",
+      "pod": "SHA",
+      "equipment": "40HQ",
+      "rate": 1180
+    },
+    {
+      "pol": "BKK",
+      "pod": "KHH",
+      "equipment": "20GP",
+      "rate": 760
+    },
+    {
+      "pol": "BKK",
+      "pod": "KHH",
+      "equipment": "40HC",
+      "rate": 1020
+    },
+    {
+      "pol": "BKK",
+      "pod": "KHH",
+      "equipment": "40HQ",
+      "rate": 1140
+    },
+    {
+      "pol": "LCH",
+      "pod": "PUS",
+      "equipment": "20GP",
+      "rate": 800
+    },
+    {
+      "pol": "LCH",
+      "pod": "PUS",
+      "equipment": "40HC",
+      "rate": 1080
+    },
+    {
+      "pol": "LCH",
+      "pod": "PUS",
+      "equipment": "40HQ",
+      "rate": 1190
+    },
+    {
+      "pol": "LCH",
+      "pod": "SHA",
+      "equipment": "20GP",
+      "rate": 770
+    },
+    {
+      "pol": "LCH",
+      "pod": "SHA",
+      "equipment": "40HC",
+      "rate": 1040
+    },
+    {
+      "pol": "LCH",
+      "pod": "SHA",
+      "equipment": "40HQ",
+      "rate": 1160
+    },
+    {
+      "pol": "LCH",
+      "pod": "KHH",
+      "equipment": "20GP",
+      "rate": 750
+    },
+    {
+      "pol": "LCH",
+      "pod": "KHH",
+      "equipment": "40HC",
+      "rate": 1000
+    },
+    {
+      "pol": "LCH",
+      "pod": "KHH",
+      "equipment": "40HQ",
+      "rate": 1120
+    }
+  ]
+}

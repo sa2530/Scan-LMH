@@ -1,0 +1,104 @@
+{
+  "as_of": "2026-11-15",
+  "as_of_label": "15 พ.ย. 2026",
+  "source": "DEMO portal API snapshot",
+  "note": "ชุดตัวอย่างสำหรับผู้ที่มีสิทธิ์ใช้ portal API ของหน่วยงาน ข้อมูลเป็น DEMO ในโฟลเดอร์ data ที่อยู่ API และคีย์ไม่อยู่ในไฟล์นี้",
+  "vessels": [
+    {
+      "vessel": "MV DEMO WAVE",
+      "voyage": "DY-046",
+      "terminal": "ท่า DEMO A แหลมฉบัง",
+      "berth": "A-3",
+      "phase": "เทียบท่า",
+      "eta": "2026-11-16",
+      "plan_eta": "2026-11-16",
+      "discharged": 120,
+      "remaining": 18
+    },
+    {
+      "vessel": "MV DEMO STAR",
+      "voyage": "DS-012",
+      "terminal": "ท่า DEMO B คลองเตย",
+      "berth": "B-1",
+      "phase": "รอเทียบ",
+      "eta": "2026-11-18",
+      "plan_eta": "2026-11-14",
+      "discharged": 0,
+      "remaining": 86
+    },
+    {
+      "vessel": "MV DEMO CURRENT",
+      "voyage": "DC-021",
+      "terminal": "ท่า DEMO A แหลมฉบัง",
+      "berth": "A-5",
+      "phase": "ยกสินค้าเสร็จ",
+      "eta": "2026-11-15",
+      "plan_eta": "2026-11-15",
+      "discharged": 64,
+      "remaining": 0
+    },
+    {
+      "vessel": "MV DEMO HARBOR",
+      "voyage": "DH-033",
+      "terminal": "ท่า DEMO B คลองเตย",
+      "berth": "B-2",
+      "phase": "รอเทียบ",
+      "eta": "2026-11-22",
+      "plan_eta": "2026-11-20",
+      "discharged": 0,
+      "remaining": 40
+    }
+  ],
+  "containers": [
+    {
+      "container": "DEMU1234567",
+      "bl": "BL-DEMO-1042",
+      "terminal": "ท่า DEMO A แหลมฉบัง",
+      "yard": "Y-12",
+      "move": "ยกลงเรียบร้อย",
+      "hold": "ไม่มี",
+      "equipment": "40HQ",
+      "gate_in": "2026-11-10"
+    },
+    {
+      "container": "DEMU7654321",
+      "bl": "BL-DEMO-2210",
+      "terminal": "ท่า DEMO B คลองเตย",
+      "yard": "DG-02",
+      "move": "แยกเก็บ",
+      "hold": "สินค้าอันตรายคลาส 1 ในชุด DEMO",
+      "equipment": "40HC",
+      "gate_in": "2026-11-05"
+    },
+    {
+      "container": "DEMU2468013",
+      "bl": "BL-DEMO-3301",
+      "terminal": "ท่า DEMO A แหลมฉบัง",
+      "yard": "Y-07",
+      "move": "พร้อมรับ",
+      "hold": "ไม่มี",
+      "equipment": "20GP",
+      "gate_in": "2026-11-13"
+    },
+    {
+      "container": "DEMU8880001",
+      "bl": "BL-DEMO-4408",
+      "terminal": "ท่า DEMO B คลองเตย",
+      "yard": "Y-03",
+      "move": "รอตรวจเรท",
+      "hold": "ไม่มี",
+      "equipment": "40HQ",
+      "gate_in": "2026-11-14"
+    },
+    {
+      "container": "DEMU9090123",
+      "bl": "BL-DEMO-5519",
+      "terminal": "ท่า DEMO A แหลมฉบัง",
+      "yard": "Y-18",
+      "move": "รอลงเรือ",
+      "hold": "ไม่มี",
+      "equipment": "40HQ",
+      "gate_in": "2026-11-14"
+    }
+  ]
+}

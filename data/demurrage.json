@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-11-15",
+  "currency": "USD",
+  "rules": [
+    {
+      "equipment": "20GP",
+      "free_time_days": 7,
+      "rate_per_day": 80
+    },
+    {
+      "equipment": "40HC",
+      "free_time_days": 7,
+      "rate_per_day": 120
+    },
+    {
+      "equipment": "40HQ",
+      "free_time_days": 5,
+      "rate_per_day": 140
+    }
+  ]
+}

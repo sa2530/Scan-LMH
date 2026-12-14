@@ -1,0 +1,86 @@
+[
+  {
+    "container": "DEMU1234567",
+    "bl": "BL-DEMO-1042",
+    "vessel": "MV DEMO WAVE",
+    "voyage": "DY-046",
+    "pol": "BKK",
+    "pod": "PUS",
+    "equipment": "40HQ",
+    "status": "ขึ้นท่าได้",
+    "note": "สินค้าอันตรายคลาส 3 ในชุด DEMO",
+    "gate_in": "2026-11-10"
+  },
+  {
+    "container": "DEMU7654321",
+    "bl": "BL-DEMO-2210",
+    "vessel": "MV DEMO STAR",
+    "voyage": "DS-012",
+    "pol": "LCH",
+    "pod": "SHA",
+    "equipment": "40HC",
+    "status": "แยกเก็บ",
+    "note": "สินค้าอันตรายคลาส 1 ในชุด DEMO ห้ามขึ้นท่าร่วม",
+    "gate_in": "2026-11-05"
+  },
+  {
+    "container": "DEMU2468013",
+    "bl": "BL-DEMO-3301",
+    "vessel": "MV DEMO CURRENT",
+    "voyage": "DC-021",
+    "pol": "LCH",
+    "pod": "PUS",
+    "equipment": "20GP",
+    "status": "ไม่ใช่ DG",
+    "note": "ตู้ทั่วไปในชุด DEMO",
+    "gate_in": "2026-11-13"
+  },
+  {
+    "container": "DEMU3141592",
+    "bl": "BL-DEMO-1042",
+    "vessel": "MV DEMO WAVE",
+    "voyage": "DY-046",
+    "pol": "BKK",
+    "pod": "PUS",
+    "equipment": "20GP",
+    "status": "ขึ้นท่าได้",
+    "note": "อยู่ใบ B/L เดียวกับ DEMU1234567 ในชุด DEMO",
+    "gate_in": "2026-11-11"
+  },
+  {
+    "container": "DEMU8880001",
+    "bl": "BL-DEMO-4408",
+    "vessel": "MV DEMO HARBOR",
+    "voyage": "DH-033",
+    "pol": "BKK",
+    "pod": "SHA",
+    "equipment": "40HQ",
+    "status": "ยังไม่มีเรท",
+    "note": "ต้องเทียบเรทก่อนออกใบในชุด DEMO",
+    "gate_in": "2026-11-14"
+  },
+  {
+    "container": "DEMU5557773",
+    "bl": "BL-DEMO-2210",
+    "vessel": "MV DEMO STAR",
+    "voyage": "DS-012",
+    "pol": "LCH",
+    "pod": "SHA",
+    "equipment": "40HC",
+    "status": "แยกเก็บ",
+    "note": "อยู่ใบเดียวกับ DEMU7654321 ในชุด DEMO",
+    "gate_in": "2026-11-06"
+  },
+  {
+    "container": "DEMU9090123",
+    "bl": "BL-DEMO-5519",
+    "vessel": "MV DEMO HORIZON",
+    "voyage": "DZ-019",
+    "pol": "LCH",
+    "pod": "KHH",
+    "equipment": "40HQ",
+    "status": "มีเรทแล้ว",
+    "note": "บุ๊คกิ้งใหม่จากจดหมาย DEMO EM-DEMO-001",
+    "gate_in": "2026-11-14"
+  }
+]

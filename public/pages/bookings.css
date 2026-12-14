@@ -1,0 +1,46 @@
+/* เสริมจาก /styles.css ใช้เฉพาะหน้า ติดตาม Booking */
+.back { color: #fff; text-decoration: none; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,.5); }
+.back:hover, .back:focus-visible { border-bottom-color: #fff; }
+.back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.sums { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.sum {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px 22px; position: relative;
+  box-shadow: 0 1px 2px rgba(15,42,141,.06), 0 8px 24px -12px rgba(15,42,141,.18);
+}
+.sum__num { font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--brand); font-variant-numeric: tabular-nums; }
+.sum__label { margin-top: 6px; font-size: .9rem; color: var(--ink-soft); }
+.sum--attn::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 4px; background: var(--amber); border-radius: 0 0 4px 4px; }
+
+.tablebox {
+  margin-top: 24px; overflow-x: auto; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(15,42,141,.06), 0 8px 24px -12px rgba(15,42,141,.18);
+}
+.bk { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 980px; }
+.bk th { text-align: left; font-weight: 700; color: #fff; background: var(--brand-dark); padding: 12px 14px; white-space: nowrap; }
+.bk td { padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.bk tbody tr:nth-child(even) td { background: #f8fafd; }
+.bk tr.is-attn td:first-child { box-shadow: inset 4px 0 0 var(--amber); }
+.mono { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; padding: 3px 11px; border-radius: 999px; white-space: nowrap; }
+.st--ok { background: var(--brand); color: #fff; }
+.st--flag { background: var(--amber); color: #2b2205; }
+.st svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: .84rem; }
+.notes li.why { color: #4a3b04; font-weight: 600; }
+.notes li.why::before { content: "•"; margin-right: 6px; color: var(--amber); font-weight: 700; }
+.notes li.minor { color: var(--ink-soft); }
+.notes li.minor::before { content: "•"; margin-right: 6px; color: var(--ink-soft); }
+.dash { color: var(--ink-soft); }
+
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.lnk { font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--brand-light); color: var(--ink-soft); text-decoration: none; white-space: nowrap; }
+a.lnk { color: var(--brand); border-color: var(--brand); background: #fff; }
+a.lnk:hover, a.lnk:focus-visible { background: var(--brand); color: #fff; }
+a.lnk:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.lnk[aria-disabled="true"] { opacity: .75; cursor: not-allowed; border-style: dashed; }

@@ -1,0 +1,222 @@
+// หน้านี้อ่านอย่างเดียว ไม่มีปุ่มส่งอีเมล ไม่มีการเขียนข้อมูลใด ๆ ค้นหาเลข B/L ทำในหน้าจากข้อมูลที่ได้จาก /api/lcb-scan
+(function () {
+  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+  const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (id) => document.getElementById(id);
+  const key = (s) => String(s || '').toUpperCase().replace(/O/g, '0').replace(/[^A-Z0-9ก-๙]/g, ''); // เทียบโดยไม่สนช่องว่าง ขีด จุด และถือ O เป็นเลข 0 (เลข B/L ของเรามีแต่ศูนย์)
+  let data = null;
+  let currentDays = 7;
+  let timer = null;
+  const MAX_ROWS = 150; // ตารางแสดงสูงสุดกี่แถวต่อครั้ง (ที่เหลือใช้ช่องค้นหา)
+  const MORE_DAYS = 30; // ปุ่มค้นหาย้อนหลัง
+  let verdictFor = null; // กดตรวจสอบเลข B/L ไหนไว้ (ผลสรุปแสดงเมื่อคำค้นยังเป็นเลขเดิม)
+
+  // OCR อาจอ่านตัวเลขคลาดเคลื่อน (เช่น 0↔9) ถ้าไม่พบเลขตรงตัว ให้หาเลขที่ต่างไม่เกิน ~20% ของความยาวที่พิมพ์ (ต้องพิมพ์ตั้งแต่ 8 ตัว)
+  function nearMatches(q, list) {
+    if (q.length < 8) return [];
+    const tol = Math.max(1, Math.floor(q.length * 0.2));
+    return list.filter((m) => {
+      const k = key(m.bl);
+      for (let s = 0; s + q.length <= k.length; s++) {
+        let d = 0;
+        for (let i = 0; i < q.length && d <= tol; i++) if (k[s + i] !== q[i]) d++;
+        if (d <= tol) return true;
+      }
+      return false;
+    });
+  }
+
+  // ---------- ภาพเรือ: ตู้คอนเทนเนอร์ซ้อนกันบนดาดฟ้า (ค่าคงที่ ไม่สุ่ม ภาพเหมือนเดิมทุกครั้ง) ----------
+  function drawBoxes() {
+    const colors = ['#0054A6', '#2D7BC4', '#EFF4F9', '#C9A227', '#7FA7D1', '#1B4FA8', '#B9CCE2', '#E7DDB0'];
+    const W = 31, H = 14, X0 = 192, X1 = 506;
+    const cols = Math.floor((X1 - X0) / (W + 1));
+    let out = '';
+    for (let c = 0; c < cols; c++) {
+      const x = X0 + c * (W + 1);
+      const rows = c < 2 ? 5 : c < cols - 3 ? 5 - (c % 3 === 0 ? 1 : 0) : Math.max(2, cols - c);
+      for (let r = 0; r < rows; r++) {
+        const y = 128 - (r + 1) * (H + 1);
+        const fill = colors[(c * 5 + r * 3 + (c % 2)) % colors.length];
+        out += `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="1" fill="${fill}" stroke="rgba(15,42,141,.4)" stroke-width=".8"/>`;
+        out += `<path d="M${x + 8} ${y + 2}V${y + H - 2}M${x + 16} ${y + 2}V${y + H - 2}M${x + 24} ${y + 2}V${y + H - 2}" stroke="rgba(15,42,141,.22)" stroke-width="1"/>`;
+      }
+    }
+    $('boxes').innerHTML = out;
+  }
+
+  function mark(text, q) {
+    if (!q) return esc(text);
+    const t = String(text);
+    // หาช่วงที่ตรงกับคำค้นโดยไม่สนขีด/ช่องว่าง
+    let flat = '', map = [];
+    for (let i = 0; i < t.length; i++) { const k = key(t[i]); if (k) { flat += k; map.push(i); } }
+    const at = flat.indexOf(q);
+    if (at < 0) return esc(t);
+    const s = map[at], e = map[at + q.length - 1] + 1;
+    return `${esc(t.slice(0, s))}<mark>${esc(t.slice(s, e))}</mark>${esc(t.slice(e))}`;
+  }
+
+  const sheetList = (m) => ((m.sheets && m.sheets.length) ? m.sheets.join(', ') : (m.sheet || ''));
+  const sheetOf = (m) => (sheetList(m) ? `แผ่นที่ ${sheetList(m)}${m.sheet_total ? ` จาก ${m.sheet_total}` : ''}` : '');
+
+  function row(m, i, q, fuzzy) {
+    const cls = m.needs_check ? 'row row--check' : 'row';
+    const main = `
+      <tr class="${cls}" style="--i:${i}">
+        <td data-label="เลข B/L">
+          ${m.bl ? `<span class="bl">${mark(m.bl, q)}</span>` : '<span class="bl bl--miss">ไม่พบเลข B/L</span>'}
+          ${m.mail_count > 1 ? `<span class="pages">${m.mail_count} ฉบับ</span>` : ''}
+          <p class="sub">${esc(m.subjects.join(' · '))}${m.attachment ? ` · ไฟล์แนบ ${esc(m.attachment)}` : ''}</p>
+        </td>
+        <td data-label="ส่งไปแหลมฉบัง"><span class="vsl">${esc(m.sent_date_label)}</span><p class="when">${esc(m.sent_time_label)}</p></td>
+        <td data-label="แผ่นที่"><span class="voy">${sheetList(m) ? `แผ่นที่ ${esc(sheetList(m))}` : '–'}</span>${m.sheet_total ? `<p class="when">จาก ${esc(m.sheet_total)} แผ่น</p>` : ''}</td>
+        <td data-label="สถานะ">
+          <span class="st st--ok">${CHECK}${esc(m.scanned_label)}</span>
+          ${fuzzy ? ` <span class="st st--flag">${FLAG}ใกล้เคียง · ตรวจเลข B/L</span>` : ''}
+          ${m.needs_check ? ` <span class="st st--flag">${FLAG}ต้องตรวจ</span>` : ''}
+        </td>
+      </tr>`;
+    const why = m.needs_check
+      ? `<tr class="why"><td colspan="4"><ul class="flags" aria-label="เหตุผลที่ต้องตรวจ">${m.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></td></tr>`
+      : '';
+    return main + why;
+  }
+
+  function sums(d) {
+    $('sums').innerHTML = `
+      <div class="sum"><div class="sum__num">${d.total}</div><div class="sum__label">ใบ B/L ที่ส่งไปแหลมฉบังแล้ว</div></div>
+      <div class="sum"><div class="sum__num">${d.mail_count}</div><div class="sum__label">จดหมายสแกนใน ${d.window_days} วันล่าสุด</div></div>
+      <div class="sum${d.needs_check ? ' sum--attn' : ''}"><div class="sum__num">${d.needs_check}</div><div class="sum__label">เลข B/L ต้องตรวจกับต้นฉบับ</div></div>`;
+  }
+
+  const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+  const running = () => Boolean(data && data.progress && data.progress.running);
+
+  // ผลตรวจสอบ: ตอบตรง ๆ ว่า B/L นี้สแกนที่แหลมฉบังแล้วหรือยัง (ถ้ายังอ่านไม่ครบ จะไม่ฟันธงว่า "ไม่พบ")
+  function verdict(q, raw, exact, near) {
+    const v = $('verdict');
+    if (!verdictFor || verdictFor !== q || !q) { v.hidden = true; return; }
+    v.hidden = false;
+    const p = data.progress;
+    const ocr = data.inbox_source === 'outlook' ? ' · เลขอ่านด้วย OCR ตรวจกับต้นฉบับก่อนใช้งาน' : '';
+    if (exact.length) {
+      const m = exact[0];
+      const warn = exact.some((x) => x.needs_check);
+      v.className = `verdict ${warn ? 'verdict--warn' : 'verdict--ok'}`;
+      v.innerHTML = exact.length === 1
+        ? `<b>${TICK}ตรวจสอบแล้ว: B/L ${esc(m.bl)} ส่งไปแหลมฉบังแล้ว</b><p>ส่งเมื่อ ${esc(m.scanned_at_label)}${sheetList(m) ? ` · ${esc(sheetOf(m))}` : ''}${warn ? ' · เลขอ่านไม่ชัด ตรวจกับต้นฉบับ' : ''}${esc(ocr)}</p>`
+        : `<b>${TICK}ตรวจสอบแล้ว: พบ ${exact.length} ใบ B/L ที่ตรงกับ “${esc(raw.trim())}” ส่งไปแหลมฉบังแล้ว</b><p>ดูวัน เวลา และแผ่นที่ในตารางด้านล่าง${warn ? ' · มีเลขที่อ่านไม่ชัด ตรวจกับต้นฉบับ' : ''}${esc(ocr)}</p>`;
+    } else if (running()) {
+      v.className = 'verdict';
+      v.innerHTML = `<b>ยังตรวจสอบไม่เสร็จ: อ่านเอกสารแล้ว ${p.done}/${p.total} ฉบับ</b><p>ยังไม่พบ B/L นี้ในส่วนที่อ่านแล้ว ผลจะอัปเดตเองเมื่ออ่านครบ</p>`;
+    } else if (near.length) {
+      v.className = 'verdict verdict--warn';
+      v.innerHTML = `<b>${FLAG}ตรวจสอบแล้ว: ไม่พบเลขตรงตัว แต่มี ${near.length} ใบที่ใกล้เคียง</b><p>OCR อาจอ่านตัวเลขคลาดเคลื่อน ตรวจเลข B/L กับต้นฉบับก่อนใช้งาน</p>`;
+    } else {
+      v.className = 'verdict verdict--none';
+      v.innerHTML = `<b>${FLAG}ตรวจสอบแล้ว: ยังไม่พบ B/L “${esc(raw.trim())}” ในเอกสารที่สแกน ${data.window_days} วันล่าสุด</b>`;
+    }
+  }
+
+  function render() {
+    if (!data) return;
+    const raw = $('q').value;
+    const q = key(raw);
+    const p = data.progress;
+    $('clear').hidden = !raw;
+    const exact = q ? data.items.filter((m) => key(m.bl).includes(q)) : data.items;
+    const fuzzy = Boolean(q) && exact.length === 0;
+    const near = fuzzy ? nearMatches(q, data.items) : [];
+    const list = fuzzy ? near : exact;
+    $('rows').innerHTML = list.slice(0, MAX_ROWS).map((m, i) => row(m, i, fuzzy ? '' : q, fuzzy)).join('');
+    $('docs').hidden = list.length === 0;
+    const limit = $('limit');
+    limit.hidden = list.length <= MAX_ROWS;
+    limit.textContent = `แสดง ${MAX_ROWS} จาก ${list.length} รายการ พิมพ์เลข B/L เพื่อค้นหารายการที่ต้องการ`;
+
+    const empty = $('empty');
+    if (!list.length) {
+      empty.hidden = false;
+      const more = !running() && data.window_days < MORE_DAYS ? `<div class="empty__act"><button type="button" class="btn" id="more">ค้นหาย้อนหลัง ${MORE_DAYS} วัน</button></div>` : '';
+      empty.innerHTML = running()
+        ? `<b>กำลังอ่านเอกสารจากอีเมล ${p.done}/${p.total} ฉบับ</b><p>ผลจะทยอยขึ้นในตารางเมื่ออ่านเสร็จ</p>`
+        : (q
+          ? `<b>ยังไม่พบการส่งไปแหลมฉบังของ B/L “${esc(raw.trim())}”</b><p>ใน ${data.window_days} วันล่าสุดไม่มีจดหมายสแกนที่อ่านเลขนี้ได้${more ? ' ถ้าเอกสารถูกสแกนเข้ามานานกว่านั้น กดค้นหาย้อนหลังได้' : ''}</p>`
+          : `<b>ยังไม่มีจดหมายสแกนใน ${data.window_days} วันล่าสุด</b>${more ? '<p>ถ้าต้องการดูเอกสารที่สแกนเข้ามานานกว่านั้น กดค้นหาย้อนหลังได้</p>' : ''}`) + more;
+    } else {
+      empty.hidden = true;
+    }
+    $('finderHint').textContent = running()
+      ? `กำลังอ่านเอกสารจากอีเมล ${p.done}/${p.total} ฉบับ … ผลที่เห็นยังไม่ครบ`
+      : !data.items.length
+      ? `ยังไม่มีจดหมายสแกนใน ${data.window_days} วันล่าสุด`
+      : fuzzy && list.length
+      ? `ไม่พบเลขตรงตัว แสดง ${list.length} รายการที่ใกล้เคียง เพราะ OCR อาจอ่านตัวเลขคลาดเคลื่อน ตรวจกับต้นฉบับก่อนใช้งาน`
+      : q
+      ? `พบ ${list.length} จาก ${data.items.length} ใบ B/L`
+      : `ทั้งหมด ${data.items.length} ใบ B/L ที่ส่งไปแหลมฉบังแล้ว พิมพ์เลข B/L แล้วกดตรวจสอบ`;
+    verdict(q, raw, exact, near);
+  }
+
+  function apply(d) {
+    data = d;
+    $('asOf').textContent = `วันอ้างอิง ${d.as_of_label}`;
+    $('srcChip').textContent = d.inbox_source === 'outlook' ? 'OUTLOOK' : 'DEMO';
+    sums(d);
+    const pr = $('progress');
+    pr.hidden = !d.progress.running;
+    if (d.progress.running) {
+      $('progressText').textContent = `กำลังอ่านเอกสารจากอีเมล ${d.progress.done}/${d.progress.total} ฉบับ (OCR บนเครื่องนี้ ผลจะทยอยขึ้นในตาราง)`;
+      $('progressFill').style.width = `${d.progress.total ? Math.round((d.progress.done / d.progress.total) * 100) : 0}%`;
+    }
+    $('range').hidden = d.window_days <= 7;
+    $('rangeText').textContent = `กำลังแสดงเอกสารที่สแกนย้อนหลัง ${d.window_days} วัน`;
+    const n = $('notice');
+    if (d.notice) { n.hidden = false; n.textContent = `${d.notice} จึงแสดงข้อมูล DEMO แทน`; }
+    else if (d.inbox_source === 'outlook') {
+      n.hidden = false;
+      n.textContent = 'เลข B/L อ่านจากไฟล์แนบด้วย OCR อาจคลาดเคลื่อน โดยเฉพาะตัวเลขหน้าตาคล้ายกัน (เช่น 0/9) ตรวจเลข B/L กับต้นฉบับก่อนใช้งานทุกครั้ง';
+    } else n.hidden = true;
+    $('foot').textContent = `ข้อมูล: ${d.source}`;
+  }
+
+  // ดึงข้อมูลรอบเดียว ถ้ายังอ่านเบื้องหลังไม่เสร็จจะถามซ้ำทุก 2.5 วินาที
+  async function load(days) {
+    clearTimeout(timer);
+    currentDays = days;
+    try {
+      const r = await fetch(`/api/lcb-scan?days=${days}`);
+      if (!r.ok) throw new Error(r.status);
+      apply(await r.json());
+    } catch (e) {
+      $('finderHint').textContent = 'อ่านข้อมูลไม่ได้ ตรวจว่าเซิร์ฟเวอร์ทำงานอยู่';
+      return;
+    }
+    render();
+    if (running()) timer = setTimeout(() => load(currentDays), 2500);
+  }
+
+  $('q').addEventListener('input', render);
+  $('finderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!key($('q').value)) { $('finderHint').textContent = 'พิมพ์เลข B/L ก่อนกดตรวจสอบ'; $('q').focus(); return; }
+    verdictFor = key($('q').value);
+    render();
+  });
+  $('clear').addEventListener('click', () => { $('q').value = ''; verdictFor = null; render(); $('q').focus(); });
+  $('empty').addEventListener('click', (e) => {
+    if (e.target.id !== 'more') return;
+    if (key($('q').value)) verdictFor = key($('q').value); // ค้นย้อนหลังเสร็จแล้วแสดงผลตรวจสอบให้เลย
+    load(MORE_DAYS);
+  });
+  $('back7').addEventListener('click', () => load(7));
+  drawBoxes();
+
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) { $('q').value = q0; verdictFor = key(q0); }
+  load(7);
+  // หน้าที่เปิดค้างไว้ดึงข้อมูลใหม่ทุก 30 นาที (เซิร์ฟเวอร์ตรวจอีเมลใหม่ทุก 30 นาทีเช่นกัน) ข้ามถ้ากำลังอ่านอยู่
+  setInterval(() => { if (!running() && !document.hidden) load(currentDays); }, 30 * 60 * 1000);
+})();

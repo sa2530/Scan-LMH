@@ -1,0 +1,98 @@
+{
+  "as_of": "2026-11-15",
+  "window_days": 7,
+  "note": "ชุด DEMO ในโฟลเดอร์ data ใช้แทนจดหมายสแกนจาก FAXIMILE ที่ยังไม่ได้ดึงจาก Outlook เก็บเฉพาะค่าที่อ่านจากเอกสารแนบ (เรือ เที่ยว B/L Cnee) ไม่ได้เก็บเนื้อจดหมายหรือไฟล์แนบ",
+  "items": [
+    {
+      "id": "SC-DEMO-001",
+      "subject": "DO 1\\2 P",
+      "sender": "FAXIMILE",
+      "received": "2026-11-15",
+      "received_time": "10:42",
+      "attachment": "FAXIMILE.pdf",
+      "bl": "BL-DEMO-3301",
+      "vessel": "MV DEMO CURRENT",
+      "voyage": "DC-021",
+      "cnee": "DEMO TRADING CO., LTD.",
+      "low_confidence": []
+    },
+    {
+      "id": "SC-DEMO-002",
+      "subject": "DO 2\\2 P",
+      "sender": "FAXIMILE",
+      "received": "2026-11-15",
+      "received_time": "10:43",
+      "attachment": "FAXIMILE.pdf",
+      "bl": "BL-DEMO-3301",
+      "vessel": "MV DEMO CURRENT",
+      "voyage": "DC-021",
+      "cnee": "DEMO TRADING CO., LTD.",
+      "low_confidence": []
+    },
+    {
+      "id": "SC-DEMO-003",
+      "subject": "DO 1\\1 P",
+      "sender": "FAXIMILE",
+      "received": "2026-11-14",
+      "received_time": "15:48",
+      "attachment": "FAXIMILE.pdf",
+      "bl": "BL-DEMO-1042",
+      "vessel": "MV DEMO WAVE",
+      "voyage": "DY-046",
+      "cnee": "SAMPLE FOODS (DEMO) CO., LTD.",
+      "low_confidence": []
+    },
+    {
+      "id": "SC-DEMO-004",
+      "subject": "DO 1\\1 P",
+      "sender": "FAXIMILE",
+      "received": "2026-11-13",
+      "received_time": "09:15",
+      "attachment": "FAXIMILE.pdf",
+      "bl": "BL-DEMO-4408",
+      "vessel": "MV DEMO HARBOR",
+      "voyage": "DH-033",
+      "cnee": "DEMO AUTO PARTS CO., LTD.",
+      "low_confidence": []
+    },
+    {
+      "id": "SC-DEMO-005",
+      "subject": "DO 1\\1 P",
+      "sender": "FAXIMILE",
+      "received": "2026-11-12",
+      "received_time": "14:20",
+      "attachment": "FAXIMILE.pdf",
+      "bl": "BL-DEMO-2210",
+      "vessel": "MV DEMO STAR",
+      "voyage": "DS-021",
+      "cnee": "DEMO PACKAGING CO., LTD.",
+      "low_confidence": []
+    },
+    {
+      "id": "SC-DEMO-006",
+      "subject": "DO 1\\1 P",
+      "sender": "FAXIMILE",
+      "received": "2026-11-11",
+      "received_time": "11:05",
+      "attachment": "FAXIMILE.pdf",
+      "bl": "BL-DEMO-5519",
+      "vessel": "MV DEMO HORIZON",
+      "voyage": "DZ-019",
+      "cnee": "",
+      "low_confidence": []
+    },
+    {
+      "id": "SC-DEMO-007",
+      "subject": "DO 1\\1 P",
+      "sender": "FAXIMILE",
+      "received": "2026-11-10",
+      "received_time": "16:31",
+      "attachment": "FAXIMILE.pdf",
+      "bl": "BL-DEMO-7731",
+      "vessel": "MV DEMO ANCHOR",
+      "voyage": "DA-055",
+      "cnee": "DEMO LOGISTICS CO., LTD.",
+      "low_confidence": ["cnee"]
+    }
+  ]
+}

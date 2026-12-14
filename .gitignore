@@ -1,0 +1,11 @@
+# ไม่อัปโหลด: ไลบรารีที่ติดตั้งซ้ำได้ ชุดฝึก OCR ขนาดใหญ่ รูป QR (มีที่อยู่ IP ในเครื่อง) และไฟล์ตั้งค่าเฉพาะเครื่อง
+node_modules/
+samples/
+qr/
+.claude/settings.local.json
+.env
+.env.*
+*.log
+dist/
+local-settings.cmd
+.claude/
