@@ -15,6 +15,7 @@ const { buildPortalApi } = require('./lib/portalapi');
 const { readOutlookInbox } = require('./lib/outlook');
 const { createInboxSource } = require('./lib/inboxsource');
 const { buildLcbScan } = require('./lib/lcbscan');
+const blMaster = require('./lib/blmaster');
 const outlookScan = require('./lib/outlookscan');
 const { createScanSource } = require('./lib/scansource');
 
@@ -34,6 +35,7 @@ const HOST = process.env.HOST || '127.0.0.1';
 const ACCESS_CODE = process.env.PORTAL_ACCESS_CODE || '';
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '::1'];
 const LAN_MODE = !LOOPBACK_HOSTS.includes(HOST);
+const SESSION_TOKEN = crypto.createHash('sha256').update(`portal-session:${ACCESS_CODE}`).digest('hex'); // ค่าในคุกกี้ของคนที่สแกน QR (เปลี่ยนรหัส = ต้องสแกน QR ใหม่)
 const isLoopbackAddr = (a) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(a);
 const REMOTE_ALLOWED = new Set(['/lcb-scan', '/api/lcb-scan', '/styles.css', '/pages/lcb-scan.css', '/pages/lcb-scan.js']);
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
@@ -100,7 +102,7 @@ function buildStats(inbox) {
 
   // หน้าแรกไม่รอ OCR: ถ้ายังอ่านไม่เสร็จ ให้แสดงว่ากำลังอ่าน ไม่ใส่ตัวเลขเดา
   const scanSnap = scanSource.peekScan();
-  const lcb = scanSnap ? buildLcbScan(scanSnap, ref) : null;
+  const lcb = scanSnap ? buildLcbScan(scanSnap, ref, blMaster.loadMaster()) : null;
 
   return {
     today,
@@ -131,10 +133,24 @@ if (LAN_MODE) {
     const f = fails.get(ip);
     if (f && f.until > Date.now()) return res.status(429).type('text/plain; charset=utf-8').send('ใส่รหัสผิดหลายครั้ง รอ 1 นาทีแล้วลองใหม่');
 
+    // เข้าด้วย QR: ลิงก์มี ?k=รหัส ตรวจแล้วจำไว้ในคุกกี้ (30 วัน) แล้วเด้งไปหน้าเดิมโดยไม่มีรหัสในที่อยู่
+    const ck = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith('portal_k='));
+    const cookieOk = Boolean(ck) && ck.length - 9 === SESSION_TOKEN.length && crypto.timingSafeEqual(Buffer.from(ck.slice(9)), Buffer.from(SESSION_TOKEN));
+    if (!cookieOk && typeof req.query.k === 'string') {
+      if (crypto.timingSafeEqual(sha(req.query.k), sha(ACCESS_CODE))) {
+        fails.delete(ip);
+        res.set('Set-Cookie', `portal_k=${SESSION_TOKEN}; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax`);
+        return res.redirect(req.path === '/' ? '/lcb-scan' : req.path);
+      }
+      const n = (f && f.until === 0 ? f.n : 0) + 1;
+      fails.set(ip, n >= 5 ? { n: 0, until: Date.now() + 60000 } : { n, until: 0 });
+      return res.status(401).type('text/plain; charset=utf-8').send('QR นี้ใช้ไม่ได้แล้ว ขอ QR ใหม่จากผู้ดูแล');
+    }
+
     const m = /^Basic (.+)$/.exec(req.headers.authorization || '');
     const given = m ? Buffer.from(m[1], 'base64').toString('utf8') : '';
     const pass = given.slice(given.indexOf(':') + 1); // ชื่อผู้ใช้ใส่อะไรก็ได้ ตรวจแค่รหัสผ่าน
-    if (!m || !crypto.timingSafeEqual(sha(pass), sha(ACCESS_CODE))) {
+    if (!cookieOk && (!m || !crypto.timingSafeEqual(sha(pass), sha(ACCESS_CODE)))) {
       if (m) {
         const n = (f && f.until === 0 ? f.n : 0) + 1; // ล็อกหมดเวลาแล้วเริ่มนับใหม่
         fails.set(ip, n >= 5 ? { n: 0, until: Date.now() + 60000 } : { n, until: 0 });
@@ -199,7 +215,7 @@ app.get('/api/lcb-scan', async (req, res) => {
     // ค่าเริ่มต้น 7 วัน ผู้ใช้กดค้นหาย้อนหลังเองได้ (?days=) จำกัด 7-60 วัน (OCR ย้อนหลังนานใช้เวลามาก)
     const days = Math.min(60, Math.max(7, parseInt(req.query.days, 10) || 7));
     const scan = await scanSource.getScan(days);
-    const out = buildLcbScan(scan, refData());
+    const out = buildLcbScan(scan, refData(), blMaster.loadMaster());
     out.source = scan.source_text;
     out.inbox_source = scan.source;
     out.notice = scan.notice || undefined;
@@ -244,6 +260,12 @@ app.listen(PORT, HOST, () => {
   }
   warmUp(); // เริ่มอ่าน Inbox ตั้งแต่เปิดเซิร์ฟเวอร์ ให้หน้าแรกไม่ต้องรอนาน
   scanSource.warmUp();
+  // ดึงเลข B/L ขาเข้า LAEM CHABANG จาก portal API (ถ้าตั้ง SVMS_KIT_DIR ไว้) ไว้เทียบกับเลขที่อ่านจากสแกน อัปเดตพร้อมรอบตรวจจดหมาย
+  if (process.env.SVMS_KIT_DIR) {
+    const syncMaster = () => blMaster.sync().then((r) => console.log(`B/L portal: ${r}`));
+    syncMaster();
+    setInterval(syncMaster, Number(process.env.SCAN_REFRESH_MINUTES || 30) * 60 * 1000).unref();
+  }
   // อัปเดตจดหมายสแกนจาก FAXIMILE (Inbox และ DO LCH) ทุก SCAN_REFRESH_MINUTES นาที (ค่าเริ่มต้น 30) ตราบที่เซิร์ฟเวอร์เปิดอยู่
   const everyMin = Number(process.env.SCAN_REFRESH_MINUTES || 30);
   if (scanSource.schedule(everyMin * 60 * 1000)) console.log(`Scan: ตรวจจดหมาย FAXIMILE ใหม่ทุก ${everyMin} นาที`);

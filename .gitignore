@@ -9,3 +9,4 @@ qr/
 dist/
 local-settings.cmd
 .claude/
+local-data/

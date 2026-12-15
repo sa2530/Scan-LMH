@@ -68,12 +68,15 @@
         <td data-label="เลข B/L">
           ${m.bl ? `<span class="bl">${mark(m.bl, q)}</span>` : '<span class="bl bl--miss">ไม่พบเลข B/L</span>'}
           ${m.mail_count > 1 ? `<span class="pages">${m.mail_count} ฉบับ</span>` : ''}
+          ${m.portal_status === 'corrected' ? `<p class="sub">แก้ให้ตรง portal · OCR อ่านได้ ${esc((m.portal_read_as || []).join(', '))}</p>` : ''}
           <p class="sub">${esc(m.subjects.join(' · '))}${m.attachment ? ` · ไฟล์แนบ ${esc(m.attachment)}` : ''}</p>
         </td>
         <td data-label="ส่งไปแหลมฉบัง"><span class="vsl">${esc(m.sent_date_label)}</span><p class="when">${esc(m.sent_time_label)}</p></td>
         <td data-label="แผ่นที่"><span class="voy">${sheetList(m) ? `แผ่นที่ ${esc(sheetList(m))}` : '–'}</span>${m.sheet_total ? `<p class="when">จาก ${esc(m.sheet_total)} แผ่น</p>` : ''}</td>
         <td data-label="สถานะ">
           <span class="st st--ok">${CHECK}${esc(m.scanned_label)}</span>
+          ${m.portal_status === 'verified' ? ` <span class="st st--ok">${CHECK}ตรงกับ portal</span>` : ''}
+          ${m.portal_status === 'corrected' ? ` <span class="st st--ok">${CHECK}แก้ตาม portal</span>` : ''}
           ${fuzzy ? ` <span class="st st--flag">${FLAG}ใกล้เคียง · ตรวจเลข B/L</span>` : ''}
           ${m.needs_check ? ` <span class="st st--flag">${FLAG}ต้องตรวจ</span>` : ''}
         </td>
@@ -88,7 +91,8 @@
     $('sums').innerHTML = `
       <div class="sum"><div class="sum__num">${d.total}</div><div class="sum__label">ใบ B/L ที่ส่งไปแหลมฉบังแล้ว</div></div>
       <div class="sum"><div class="sum__num">${d.mail_count}</div><div class="sum__label">จดหมายสแกนใน ${d.window_days} วันล่าสุด</div></div>
-      <div class="sum${d.needs_check ? ' sum--attn' : ''}"><div class="sum__num">${d.needs_check}</div><div class="sum__label">เลข B/L ต้องตรวจกับต้นฉบับ</div></div>`;
+      <div class="sum${d.needs_check ? ' sum--attn' : ''}"><div class="sum__num">${d.needs_check}</div><div class="sum__label">เลข B/L ต้องตรวจกับต้นฉบับ</div></div>${d.portal && d.portal.enabled ? `
+      <div class="sum"><div class="sum__num">${d.portal.verified + d.portal.corrected}</div><div class="sum__label">ตรงกับ portal (ขาเข้า LAEM CHABANG ${esc(d.portal.count)} ใบ) · แก้ให้ตรง ${d.portal.corrected}</div></div>` : ''}`;
   }
 
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';

@@ -6,4 +6,6 @@ cd /d "%~dp0"
 if exist "%~dp0local-settings.cmd" call "%~dp0local-settings.cmd"
 rem รอให้ Windows และเครือข่ายพร้อมก่อน แล้วค่อยเริ่ม (Outlook จะถูกเปิดอัตโนมัติเมื่อมีการอ่านเมล)
 timeout /t 45 /nobreak >nul
+rem สร้าง QR ใหม่ตาม IP ปัจจุบัน (ถ้าตั้งโหมดเครื่องอื่นเข้าได้ใน local-settings.cmd)
+if defined PORTAL_ACCESS_CODE node scripts\make-qr.js >nul 2>&1
 node server.js
