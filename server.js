@@ -16,6 +16,8 @@ const { readOutlookInbox } = require('./lib/outlook');
 const { createInboxSource } = require('./lib/inboxsource');
 const { buildLcbScan } = require('./lib/lcbscan');
 const blMaster = require('./lib/blmaster');
+const tunnel = require('./lib/tunnel');
+const { writeQrFiles } = require('./lib/qrfiles');
 const outlookScan = require('./lib/outlookscan');
 const { createScanSource } = require('./lib/scansource');
 
@@ -35,13 +37,18 @@ const HOST = process.env.HOST || '127.0.0.1';
 const ACCESS_CODE = process.env.PORTAL_ACCESS_CODE || '';
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '::1'];
 const LAN_MODE = !LOOPBACK_HOSTS.includes(HOST);
+// PORTAL_PUBLIC=1: เปิดเป็นสาธารณะ ใครมีลิงก์ก็เข้าดูได้โดยไม่ต้องใส่รหัส (ยังอ่านอย่างเดียว เห็นเฉพาะหน้า เอกสารแสกนแหลมฉบัง และบอกเสิร์ชเอนจินไม่ให้เก็บหน้านี้)
+const PUBLIC_MODE = process.env.PORTAL_PUBLIC === '1';
 const SESSION_TOKEN = crypto.createHash('sha256').update(`portal-session:${ACCESS_CODE}`).digest('hex'); // ค่าในคุกกี้ของคนที่สแกน QR (เปลี่ยนรหัส = ต้องสแกน QR ใหม่)
 const isLoopbackAddr = (a) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(a);
 const REMOTE_ALLOWED = new Set(['/lcb-scan', '/api/lcb-scan', '/styles.css', '/pages/lcb-scan.css', '/pages/lcb-scan.js']);
+// คำขอที่ผ่านอุโมงค์/พร็อกซี (เช่น Cloudflare Tunnel) ต่อเข้ามาจาก 127.0.0.1 แต่ไม่ใช่เครื่องนี้ ต้องนับเป็นเครื่องอื่นเสมอ (มีหัว cf-/x-forwarded)
+const viaProxy = (req) => Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for'] || req.headers.forwarded);
+const clientIp = (req) => String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress);
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
 const fails = new Map(); // ip → { n, until } กันการเดารหัส: ผิด 5 ครั้งรอ 1 นาที
 
-if (LAN_MODE && ACCESS_CODE.length < 6) {
+if (LAN_MODE && !PUBLIC_MODE && ACCESS_CODE.length < 6) {
   console.error('ไม่เริ่มเซิร์ฟเวอร์: เปิดให้เครื่องอื่นเข้าได้ ต้องตั้งรหัสผ่าน PORTAL_ACCESS_CODE ยาวอย่างน้อย 6 ตัวอักษรก่อน');
   process.exit(1);
 }
@@ -123,12 +130,22 @@ function buildStats(inbox) {
 const app = express();
 app.disable('x-powered-by');
 
-if (LAN_MODE) {
+if (true) { // ตรวจทุกคำขอ: เครื่องนี้โดยตรงผ่านเสมอ นอกนั้น (เครื่องอื่นในวง LAN หรือผ่านอุโมงค์) ต้องผ่านรหัสผ่านและเห็นเฉพาะหน้าเอกสารแสกนแหลมฉบัง
   app.use((req, res, next) => {
-    const ip = req.socket.remoteAddress;
-    if (isLoopbackAddr(ip)) return next();
+    const proxied = viaProxy(req);
+    if (!LAN_MODE && !proxied) return next();
+    const ip = clientIp(req);
+    if (isLoopbackAddr(req.socket.remoteAddress) && !proxied) return next();
+    if (!PUBLIC_MODE && ACCESS_CODE.length < 6) return res.status(403).type('text/plain; charset=utf-8').send('ยังไม่ได้ตั้งรหัสผ่าน PORTAL_ACCESS_CODE ปฏิเสธการเข้าจากภายนอก');
     res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
     if (req.method !== 'GET') return res.status(405).end();
+    if (PUBLIC_MODE) {
+      res.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      if (req.path === '/robots.txt') return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+      if (req.path === '/') return res.redirect('/lcb-scan'); // หน้าแรกของพอร์ทัลไม่เปิดให้ภายนอก
+      if (!REMOTE_ALLOWED.has(req.path)) return res.status(404).type('text/plain; charset=utf-8').send('ไม่พบหน้านี้');
+      return next();
+    }
 
     const f = fails.get(ip);
     if (f && f.until > Date.now()) return res.status(429).type('text/plain; charset=utf-8').send('ใส่รหัสผิดหลายครั้ง รอ 1 นาทีแล้วลองใหม่');
@@ -139,7 +156,7 @@ if (LAN_MODE) {
     if (!cookieOk && typeof req.query.k === 'string') {
       if (crypto.timingSafeEqual(sha(req.query.k), sha(ACCESS_CODE))) {
         fails.delete(ip);
-        res.set('Set-Cookie', `portal_k=${SESSION_TOKEN}; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax`);
+        res.set('Set-Cookie', `portal_k=${SESSION_TOKEN}; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`);
         return res.redirect(req.path === '/' ? '/lcb-scan' : req.path);
       }
       const n = (f && f.until === 0 ? f.n : 0) + 1;
@@ -257,6 +274,27 @@ app.listen(PORT, HOST, () => {
     Object.values(os.networkInterfaces()).flat()
       .filter((a) => a.family === 'IPv4' && !a.internal)
       .forEach((a) => console.log(`  http://${a.address}:${PORT}/lcb-scan`));
+  }
+  // PORTAL_TUNNEL=1: เปิดหน้า เอกสารแสกนแหลมฉบัง ให้เข้าได้จากอินเทอร์เน็ต (มือถือไม่ต้องต่อ Wi-Fi บริษัท) ผ่าน Cloudflare Tunnel ต้องตั้งรหัสผ่านก่อน
+  // ลิงก์สาธารณะเปลี่ยนทุกครั้งที่เปิดอุโมงค์ จึงสร้าง QR ใหม่ให้ทุกครั้ง (ไฟล์ที่ Desktop ถูกเขียนทับ)
+  if (process.env.PORTAL_TUNNEL === '1') {
+    if (!PUBLIC_MODE && ACCESS_CODE.length < 6) console.error('Tunnel: ไม่เปิดอุโมงค์ ต้องตั้ง PORTAL_ACCESS_CODE ยาวอย่างน้อย 6 ตัวอักษรก่อน');
+    else {
+      tunnel.start({
+        port: PORT,
+        onUrl: async (base) => {
+          await writeQrFiles({
+            url: PUBLIC_MODE ? `${base}/lcb-scan` : `${base}/lcb-scan?k=${encodeURIComponent(ACCESS_CODE)}`,
+            baseName: 'lcb-scan-qr-public',
+            copyName: 'QR เอกสารแสกนแหลมฉบัง (ใช้ได้ทุกที่)',
+            notes: ['ใช้ได้ทั้ง Wi-Fi และเน็ตมือถือ', 'ถ้าเครื่องที่รันโปรแกรมรีสตาร์ท ต้องใช้ QR ใหม่'],
+          });
+          fs.mkdirSync(path.join(__dirname, 'local-data'), { recursive: true });
+          fs.writeFileSync(path.join(__dirname, 'local-data', 'tunnel-url.txt'), `${base}/lcb-scan\n`); // ลิงก์สาธารณะ (ไม่มีรหัส) เก็บไว้ดูบนเครื่องนี้
+          console.log(`Tunnel: เปิดจากอินเทอร์เน็ตได้ที่ ${base}/lcb-scan (ต้องใส่รหัส) และสร้าง QR ใหม่แล้ว`);
+        },
+      });
+    }
   }
   warmUp(); // เริ่มอ่าน Inbox ตั้งแต่เปิดเซิร์ฟเวอร์ ให้หน้าแรกไม่ต้องรอนาน
   scanSource.warmUp();
