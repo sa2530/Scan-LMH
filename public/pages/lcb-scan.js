@@ -168,10 +168,7 @@
     $('rangeText').textContent = `กำลังแสดงเอกสารที่สแกนย้อนหลัง ${d.window_days} วัน`;
     const n = $('notice');
     if (d.notice) { n.hidden = false; n.textContent = `${d.notice} จึงแสดงข้อมูล DEMO แทน`; }
-    else if (d.inbox_source === 'outlook') {
-      n.hidden = false;
-      n.textContent = 'เลข B/L อ่านจากไฟล์แนบด้วย OCR อาจคลาดเคลื่อน โดยเฉพาะตัวเลขหน้าตาคล้ายกัน (เช่น 0/9) ตรวจเลข B/L กับต้นฉบับก่อนใช้งานทุกครั้ง';
-    } else n.hidden = true;
+    else n.hidden = true; // ข้อความเตือน OCR ตัดออกแล้ว: แถวที่ไม่แน่ใจมีป้ายและเหตุผลบอกอยู่ในตารางเอง
     $('foot').textContent = `ข้อมูล: ${d.source}`;
   }
 
