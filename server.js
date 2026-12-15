@@ -264,9 +264,9 @@ app.listen(PORT, HOST, () => {
   if (process.env.SVMS_KIT_DIR) {
     const syncMaster = () => blMaster.sync().then((r) => console.log(`B/L portal: ${r}`));
     syncMaster();
-    setInterval(syncMaster, Number(process.env.SCAN_REFRESH_MINUTES || 30) * 60 * 1000).unref();
+    setInterval(syncMaster, Number(process.env.SCAN_REFRESH_MINUTES || 15) * 60 * 1000).unref();
   }
-  // อัปเดตจดหมายสแกนจาก FAXIMILE (Inbox และ DO LCH) ทุก SCAN_REFRESH_MINUTES นาที (ค่าเริ่มต้น 30) ตราบที่เซิร์ฟเวอร์เปิดอยู่
-  const everyMin = Number(process.env.SCAN_REFRESH_MINUTES || 30);
+  // อัปเดตจดหมายสแกนจาก FAXIMILE (Inbox และ DO LCH) ทุก SCAN_REFRESH_MINUTES นาที (ค่าเริ่มต้น 15) ตราบที่เซิร์ฟเวอร์เปิดอยู่
+  const everyMin = Number(process.env.SCAN_REFRESH_MINUTES || 15);
   if (scanSource.schedule(everyMin * 60 * 1000)) console.log(`Scan: ตรวจจดหมาย FAXIMILE ใหม่ทุก ${everyMin} นาที`);
 });

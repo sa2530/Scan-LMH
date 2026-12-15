@@ -68,7 +68,6 @@
         <td data-label="เลข B/L">
           ${m.bl ? `<span class="bl">${mark(m.bl, q)}</span>` : '<span class="bl bl--miss">ไม่พบเลข B/L</span>'}
           ${m.mail_count > 1 ? `<span class="pages">${m.mail_count} ฉบับ</span>` : ''}
-          ${m.portal_status === 'corrected' ? `<p class="sub">แก้ให้ตรง portal · OCR อ่านได้ ${esc((m.portal_read_as || []).join(', '))}</p>` : ''}
           <p class="sub">${esc(m.subjects.join(' · '))}${m.attachment ? ` · ไฟล์แนบ ${esc(m.attachment)}` : ''}</p>
         </td>
         <td data-label="ส่งไปแหลมฉบัง"><span class="vsl">${esc(m.sent_date_label)}</span><p class="when">${esc(m.sent_time_label)}</p></td>
@@ -76,9 +75,8 @@
         <td data-label="สถานะ">
           <span class="st st--ok">${CHECK}${esc(m.scanned_label)}</span>
           ${m.portal_status === 'verified' ? ` <span class="st st--ok">${CHECK}ตรงกับ portal</span>` : ''}
-          ${m.portal_status === 'corrected' ? ` <span class="st st--ok">${CHECK}แก้ตาม portal</span>` : ''}
           ${fuzzy ? ` <span class="st st--flag">${FLAG}ใกล้เคียง · ตรวจเลข B/L</span>` : ''}
-          ${m.needs_check ? ` <span class="st st--flag">${FLAG}ต้องตรวจ</span>` : ''}
+          ${m.needs_check ? ` <span class="st st--flag">${FLAG}${m.portal_status === 'unsure' || !m.bl ? 'ไม่แน่ใจ · ตรวจต้นฉบับ' : 'ต้องตรวจ'}</span>` : ''}
         </td>
       </tr>`;
     const why = m.needs_check
@@ -91,8 +89,8 @@
     $('sums').innerHTML = `
       <div class="sum"><div class="sum__num">${d.total}</div><div class="sum__label">ใบ B/L ที่ส่งไปแหลมฉบังแล้ว</div></div>
       <div class="sum"><div class="sum__num">${d.mail_count}</div><div class="sum__label">จดหมายสแกนใน ${d.window_days} วันล่าสุด</div></div>
-      <div class="sum${d.needs_check ? ' sum--attn' : ''}"><div class="sum__num">${d.needs_check}</div><div class="sum__label">เลข B/L ต้องตรวจกับต้นฉบับ</div></div>${d.portal && d.portal.enabled ? `
-      <div class="sum"><div class="sum__num">${d.portal.verified + d.portal.corrected}</div><div class="sum__label">ตรงกับ portal (ขาเข้า LAEM CHABANG ${esc(d.portal.count)} ใบ) · แก้ให้ตรง ${d.portal.corrected}</div></div>` : ''}`;
+      <div class="sum${d.needs_check ? ' sum--attn' : ''}"><div class="sum__num">${d.needs_check}</div><div class="sum__label">เลข B/L ไม่แน่ใจ ตรวจกับต้นฉบับ</div></div>${d.portal && d.portal.enabled ? `
+      <div class="sum"><div class="sum__num">${d.portal.verified}</div><div class="sum__label">ตรงกับ portal เป๊ะ (ขาเข้า LAEM CHABANG ${esc(d.portal.count)} ใบ)</div></div>` : ''}`;
   }
 
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
@@ -221,6 +219,6 @@
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) { $('q').value = q0; verdictFor = key(q0); }
   load(7);
-  // หน้าที่เปิดค้างไว้ดึงข้อมูลใหม่ทุก 30 นาที (เซิร์ฟเวอร์ตรวจอีเมลใหม่ทุก 30 นาทีเช่นกัน) ข้ามถ้ากำลังอ่านอยู่
-  setInterval(() => { if (!running() && !document.hidden) load(currentDays); }, 30 * 60 * 1000);
+  // หน้าที่เปิดค้างไว้ดึงข้อมูลใหม่ทุก 15 นาที (เซิร์ฟเวอร์ตรวจอีเมลใหม่ทุก 15 นาทีเช่นกัน) ข้ามถ้ากำลังอ่านอยู่
+  setInterval(() => { if (!running() && !document.hidden) load(currentDays); }, 15 * 60 * 1000);
 })();
