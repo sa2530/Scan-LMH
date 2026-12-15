@@ -85,14 +85,6 @@
     return main + why;
   }
 
-  function sums(d) {
-    $('sums').innerHTML = `
-      <div class="sum"><div class="sum__num">${d.total}</div><div class="sum__label">ใบ B/L ที่ส่งไปแหลมฉบังแล้ว</div></div>
-      <div class="sum"><div class="sum__num">${d.mail_count}</div><div class="sum__label">จดหมายสแกนใน ${d.window_days} วันล่าสุด</div></div>
-      <div class="sum${d.needs_check ? ' sum--attn' : ''}"><div class="sum__num">${d.needs_check}</div><div class="sum__label">เลข B/L ไม่แน่ใจ ตรวจกับต้นฉบับ</div></div>${d.portal && d.portal.enabled ? `
-      <div class="sum"><div class="sum__num">${d.portal.verified}</div><div class="sum__label">ตรงกับ portal เป๊ะ (ขาเข้า LAEM CHABANG ${esc(d.portal.count)} ใบ)</div></div>` : ''}`;
-  }
-
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
   const running = () => Boolean(data && data.progress && data.progress.running);
 
@@ -158,7 +150,7 @@
       ? `ไม่พบเลขตรงตัว แสดง ${list.length} รายการที่ใกล้เคียง เพราะ OCR อาจอ่านตัวเลขคลาดเคลื่อน ตรวจกับต้นฉบับก่อนใช้งาน`
       : q
       ? `พบ ${list.length} จาก ${data.items.length} ใบ B/L`
-      : `ทั้งหมด ${data.items.length} ใบ B/L ที่ส่งไปแหลมฉบังแล้ว พิมพ์เลข B/L แล้วกดตรวจสอบ`;
+      : 'พิมพ์เลข B/L แล้วกดตรวจสอบ';
     verdict(q, raw, exact, near);
   }
 
@@ -166,7 +158,6 @@
     data = d;
     $('asOf').textContent = `วันอ้างอิง ${d.as_of_label}`;
     $('srcChip').textContent = d.inbox_source === 'outlook' ? 'OUTLOOK' : 'DEMO';
-    sums(d);
     const pr = $('progress');
     pr.hidden = !d.progress.running;
     if (d.progress.running) {
