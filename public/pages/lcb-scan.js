@@ -79,8 +79,16 @@
           ${m.needs_check ? ` <span class="st st--flag">${FLAG}${m.portal_status === 'unsure' || !m.bl ? 'ไม่แน่ใจ · ตรวจต้นฉบับ' : 'ต้องตรวจ'}</span>` : ''}
         </td>
       </tr>`;
+    // ภาพต้นฉบับของแผ่นที่ไม่แน่ใจ ให้เปิดเทียบเอง (ทุกคนเห็นภาพช่อง B/L NO. · ภาพทั้งหน้าเปิดได้เฉพาะบนเครื่องหลัก)
+    const shots = (m.check_pages || []).length
+      ? `<div class="shots" aria-label="ภาพต้นฉบับแผ่นที่ไม่แน่ใจ">${m.check_pages.map((p) => `
+          <figure class="shot">
+            <img src="/api/lcb-scan/page/${esc(p.id)}/crop" alt="ภาพต้นฉบับแผ่นที่ ${esc(p.sheet)} ช่อง B/L NO." loading="lazy" width="520">
+            <figcaption>แผ่นที่ ${esc(p.sheet)} ในไฟล์แนบ${p.full ? ` · <a href="/api/lcb-scan/page/${esc(p.id)}/full" target="_blank" rel="noopener">เปิดดูทั้งหน้า</a>` : ''}</figcaption>
+          </figure>`).join('')}</div>`
+      : '';
     const why = m.needs_check
-      ? `<tr class="why"><td colspan="4"><ul class="flags" aria-label="เหตุผลที่ต้องตรวจ">${m.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></td></tr>`
+      ? `<tr class="why"><td colspan="4"><ul class="flags" aria-label="เหตุผลที่ต้องตรวจ">${m.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>${shots}</td></tr>`
       : '';
     return main + why;
   }

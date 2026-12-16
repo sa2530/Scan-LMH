@@ -18,6 +18,7 @@ const { buildLcbScan } = require('./lib/lcbscan');
 const blMaster = require('./lib/blmaster');
 const tunnel = require('./lib/tunnel');
 const gateway = require('./lib/gateway');
+const pageImages = require('./lib/pageimages');
 const { writeQrFiles } = require('./lib/qrfiles');
 const outlookScan = require('./lib/outlookscan');
 const { createScanSource } = require('./lib/scansource');
@@ -44,6 +45,9 @@ const SESSION_TOKEN = crypto.createHash('sha256').update(`portal-session:${ACCES
 const isLoopbackAddr = (a) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(a);
 const REMOTE_ALLOWED = new Set(['/healthz', '/lcb-scan', '/api/lcb-scan', '/styles.css', '/pages/lcb-scan.css', '/pages/lcb-scan.js']);
 // คำขอที่ผ่านอุโมงค์/พร็อกซี (เช่น Cloudflare Tunnel) ต่อเข้ามาจาก 127.0.0.1 แต่ไม่ใช่เครื่องนี้ ต้องนับเป็นเครื่องอื่นเสมอ (มีหัว cf-/x-forwarded)
+// ภาพหน้าที่ไม่แน่ใจ: คนนอก (LAN/อุโมงค์) เห็นเฉพาะภาพตัดช่อง B/L NO. ภาพทั้งหน้ามีชื่อบริษัท/ที่อยู่ของลูกค้า เปิดได้เฉพาะบนเครื่องนี้โดยตรง
+const PAGE_IMG = /^\/api\/lcb-scan\/page\/(SC-[0-9a-f]{8}-p\d{1,3})\/(crop|full)$/;
+const remoteOk = (p) => REMOTE_ALLOWED.has(p) || (PAGE_IMG.test(p) && p.endsWith('/crop'));
 const viaProxy = (req) => Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for'] || req.headers.forwarded);
 const clientIp = (req) => String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress);
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
@@ -144,7 +148,7 @@ if (true) { // ตรวจทุกคำขอ: เครื่องนี้
       res.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
       if (req.path === '/robots.txt') return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
       if (req.path === '/') return res.redirect('/lcb-scan'); // หน้าแรกของพอร์ทัลไม่เปิดให้ภายนอก
-      if (!REMOTE_ALLOWED.has(req.path)) return res.status(404).type('text/plain; charset=utf-8').send('ไม่พบหน้านี้');
+      if (!remoteOk(req.path)) return res.status(404).type('text/plain; charset=utf-8').send('ไม่พบหน้านี้');
       return next();
     }
 
@@ -178,7 +182,7 @@ if (true) { // ตรวจทุกคำขอ: เครื่องนี้
     fails.delete(ip);
 
     if (req.path === '/') return res.redirect('/lcb-scan'); // หน้าแรกของพอร์ทัลไม่เปิดให้เครื่องอื่น
-    if (!REMOTE_ALLOWED.has(req.path)) return res.status(404).type('text/plain; charset=utf-8').send('ไม่พบหน้านี้');
+    if (!remoteOk(req.path)) return res.status(404).type('text/plain; charset=utf-8').send('ไม่พบหน้านี้');
     next();
   });
 }
@@ -239,11 +243,24 @@ app.get('/api/lcb-scan', async (req, res) => {
     out.source = scan.source_text;
     out.inbox_source = scan.source;
     out.notice = scan.notice || undefined;
+    // บอกหน้าเว็บว่าแผ่นไหนมีภาพให้ดู (ภาพทั้งหน้าเฉพาะคำขอจากเครื่องนี้โดยตรง)
+    const local = isLoopbackAddr(req.socket.remoteAddress) && !viaProxy(req);
+    out.items.forEach((it) => { it.check_pages = (it.check_pages || []).map((p) => ({ ...p, crop: pageImages.has(p.id, 'crop'), full: local && pageImages.has(p.id, 'full') })).filter((p) => p.crop); });
     res.json(out);
   } catch (err) {
     console.error('lcb-scan:', err.message); // ไม่ log เนื้อเอกสาร
     res.status(500).json({ error: 'อ่านข้อมูลไม่ได้' });
   }
+});
+
+// ภาพหน้าที่ไม่แน่ใจ (เก็บในหน่วยความจำ): crop = ช่อง B/L NO. ทุกคนเห็นได้ · full = ทั้งหน้า เฉพาะเครื่องนี้
+app.get('/api/lcb-scan/page/:id/:kind', (req, res) => {
+  const m = PAGE_IMG.exec(req.path);
+  const local = isLoopbackAddr(req.socket.remoteAddress) && !viaProxy(req);
+  const buf = m && (m[2] === 'crop' || local) ? pageImages.get(m[1], m[2]) : null;
+  if (!buf) return res.status(404).type('text/plain; charset=utf-8').send('ไม่พบภาพ');
+  res.set({ 'Cache-Control': 'private, max-age=600', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow' }); // หน้าเว็บวาดแถวใหม่ทุกไม่กี่วินาที ให้เบราว์เซอร์จำภาพไว้ ไม่โหลดซ้ำ
+  res.type('image/jpeg').send(buf);
 });
 
 // portal API ไม่เกี่ยวกับจดหมาย

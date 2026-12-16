@@ -133,14 +133,17 @@ def main() -> None:
             pages = []  # แยกรายหน้า: ไฟล์เดียวอาจมี D/O หลายใบ
             alts = {v: [] for v in VARIANTS}  # ผลอ่านซ้ำแบบอื่น ๆ ต่อหน้า (เรียงตรงกับ pages)
             boxes = []  # ผลอ่านเฉพาะกรอบเลข B/L ต่อหน้า (เรียงตรงกับ pages)
+            rects = []  # ตำแหน่งกรอบเลข B/L ต่อหน้า (สัดส่วน 0-1 ของหน้า หรือ None) ใช้ตัดภาพให้คนตรวจ
             for img in frames(Path(arg)):
                 band = np.ascontiguousarray(img[: max(1, int(img.shape[0] * TOP_FRACTION))])
                 strip = read_lines(ocr, band, with_box=True)
                 boxes.append(box_reads(ocr, img, strip))
+                rr = find_bl_box(strip)
+                rects.append([round(rr[0] / img.shape[1], 4), round(rr[1] / img.shape[0], 4), round(rr[2] / img.shape[1], 4), round(rr[3] / img.shape[0], 4)] if rr else None)
                 pages.append([{"text": l["text"], "confidence": l["confidence"]} for l in strip])
                 for v in VARIANTS:
                     alts[v].append(read_lines(ocr, variant(band, v)))
-            out.append({"file": arg, "ok": True, "pages": pages, "alts": [{"name": k, "pages": v} for k, v in alts.items()], "boxes": boxes})
+            out.append({"file": arg, "ok": True, "pages": pages, "alts": [{"name": k, "pages": v} for k, v in alts.items()], "boxes": boxes, "rects": rects})
         except Exception as e:  # noqa: BLE001 - รายงานรหัสสั้น ๆ ไม่ใส่เนื้อเอกสาร
             out.append({"file": arg, "ok": False, "error": str(e)[:60]})
     sys.stdout.buffer.write(json.dumps(out, ensure_ascii=False).encode("utf-8"))

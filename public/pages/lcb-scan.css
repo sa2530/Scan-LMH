@@ -163,3 +163,10 @@
   .progress__fill { transition: none; }
   .docs tbody tr.row, .verdict { animation: none; opacity: 1; }
 }
+
+/* ภาพต้นฉบับของแผ่นที่ไม่แน่ใจ (ใต้เหตุผลที่ต้องตรวจ) */
+.shots { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 2px; }
+.shot { margin: 0; max-width: min(100%, 520px); background: #fff; border: 1px solid #0054A6; border-radius: 10px; overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; background: #EFF4F9; }
+.shot figcaption { padding: 6px 10px; font-size: .85rem; color: #0F2A8D; background: #EFF4F9; }
+.shot a { color: #0054A6; font-weight: 600; }
