@@ -33,12 +33,12 @@ const HOST = process.env.HOST || '127.0.0.1';
 
 // ---------- เปิดให้เครื่องอื่นเข้าได้ (ต้องตั้ง HOST เป็น 0.0.0.0 เอง) ----------
 // เครื่องนี้ (loopback) เข้าได้ทุกหน้าโดยไม่ต้องใส่รหัส เครื่องอื่นต้องใส่รหัสผ่านจาก PORTAL_ACCESS_CODE
-// และเห็นเฉพาะหน้า เอกสารแสกนแหลมฉบัง กับข้อมูลของหน้านั้น (โมดูลอื่นมีข้อมูลจดหมายมากกว่า จึงไม่เปิดให้)
+// และเห็นเฉพาะหน้า เอกสารสแกนแหลมฉบัง กับข้อมูลของหน้านั้น (โมดูลอื่นมีข้อมูลจดหมายมากกว่า จึงไม่เปิดให้)
 // รหัสอ่านจากตัวแปรสภาพแวดล้อมเท่านั้น ไม่เขียนในโค้ด ถ้าเปิดให้เครื่องอื่นแต่ไม่ตั้งรหัส เซิร์ฟเวอร์จะไม่ยอมเริ่มทำงาน
 const ACCESS_CODE = process.env.PORTAL_ACCESS_CODE || '';
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '::1'];
 const LAN_MODE = !LOOPBACK_HOSTS.includes(HOST);
-// PORTAL_PUBLIC=1: เปิดเป็นสาธารณะ ใครมีลิงก์ก็เข้าดูได้โดยไม่ต้องใส่รหัส (ยังอ่านอย่างเดียว เห็นเฉพาะหน้า เอกสารแสกนแหลมฉบัง และบอกเสิร์ชเอนจินไม่ให้เก็บหน้านี้)
+// PORTAL_PUBLIC=1: เปิดเป็นสาธารณะ ใครมีลิงก์ก็เข้าดูได้โดยไม่ต้องใส่รหัส (ยังอ่านอย่างเดียว เห็นเฉพาะหน้า เอกสารสแกนแหลมฉบัง และบอกเสิร์ชเอนจินไม่ให้เก็บหน้านี้)
 const PUBLIC_MODE = process.env.PORTAL_PUBLIC === '1';
 const SESSION_TOKEN = crypto.createHash('sha256').update(`portal-session:${ACCESS_CODE}`).digest('hex'); // ค่าในคุกกี้ของคนที่สแกน QR (เปลี่ยนรหัส = ต้องสแกน QR ใหม่)
 const isLoopbackAddr = (a) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(a);
@@ -75,7 +75,7 @@ const MODULES = [
     desc: 'เรือที่ ETA เลื่อนจากแผน พร้อมร่างจดหมายแจ้ง' },
   { slug: 'do-queue', group: 'main', icon: 'file-check', title: 'คิวขอ D/O',
     desc: 'คิวคำขอ D/O จากจดหมาย พร้อมร่างตอบกลับ' },
-  { slug: 'lcb-scan', group: 'main', icon: 'scan', title: 'เอกสารแสกนแหลมฉบัง',
+  { slug: 'lcb-scan', group: 'main', icon: 'scan', title: 'เอกสารสแกนแหลมฉบัง',
     desc: 'เอกสารที่สแกนเข้ามาที่แหลมฉบัง อ่านเรือ เที่ยว B/L และ Cnee ค้นหาได้ด้วยเลข B/L' },
   { slug: 'portal-api', group: 'optional', icon: 'database', title: 'ข้อมูลจาก portal API',
     desc: 'สำหรับผู้ที่มีสิทธิ์ใช้ portal API ของหน่วยงาน ถ้ายังไม่มีสิทธิ์ใช้ชุดล่าสุดที่เก็บบนเครื่อง' },
@@ -131,7 +131,7 @@ function buildStats(inbox) {
 const app = express();
 app.disable('x-powered-by');
 
-if (true) { // ตรวจทุกคำขอ: เครื่องนี้โดยตรงผ่านเสมอ นอกนั้น (เครื่องอื่นในวง LAN หรือผ่านอุโมงค์) ต้องผ่านรหัสผ่านและเห็นเฉพาะหน้าเอกสารแสกนแหลมฉบัง
+if (true) { // ตรวจทุกคำขอ: เครื่องนี้โดยตรงผ่านเสมอ นอกนั้น (เครื่องอื่นในวง LAN หรือผ่านอุโมงค์) ต้องผ่านรหัสผ่านและเห็นเฉพาะหน้าเอกสารสแกนแหลมฉบัง
   app.use((req, res, next) => {
     const proxied = viaProxy(req);
     if (!LAN_MODE && !proxied) return next();
@@ -229,7 +229,7 @@ route('home', (inbox) => {
   };
 });
 
-// เอกสารแสกนแหลมฉบัง: ค้นหาด้วยเลข B/L ทำที่หน้าเว็บ (ข้อมูลทั้ง 7 วันมีไม่กี่แถว)
+// เอกสารสแกนแหลมฉบัง: ค้นหาด้วยเลข B/L ทำที่หน้าเว็บ (ข้อมูลทั้ง 7 วันมีไม่กี่แถว)
 app.get('/api/lcb-scan', async (req, res) => {
   try {
     // ค่าเริ่มต้น 7 วัน ผู้ใช้กดค้นหาย้อนหลังเองได้ (?days=) จำกัด 7-60 วัน (OCR ย้อนหลังนานใช้เวลามาก)
@@ -273,12 +273,12 @@ app.use((req, res) => res.status(404).type('text/plain; charset=utf-8').send('�
 app.listen(PORT, HOST, () => {
   console.log(`Shipping Ops Portal → http://${HOST}:${PORT}`);
   if (LAN_MODE) {
-    console.log('เปิดให้เครื่องอื่นเข้าได้เฉพาะหน้า เอกสารแสกนแหลมฉบัง (ต้องใส่รหัสผ่าน):');
+    console.log('เปิดให้เครื่องอื่นเข้าได้เฉพาะหน้า เอกสารสแกนแหลมฉบัง (ต้องใส่รหัสผ่าน):');
     Object.values(os.networkInterfaces()).flat()
       .filter((a) => a.family === 'IPv4' && !a.internal)
       .forEach((a) => console.log(`  http://${a.address}:${PORT}/lcb-scan`));
   }
-  // PORTAL_TUNNEL=1: เปิดหน้า เอกสารแสกนแหลมฉบัง ให้เข้าได้จากอินเทอร์เน็ต (มือถือไม่ต้องต่อ Wi-Fi บริษัท) ผ่าน Cloudflare Tunnel ต้องตั้งรหัสผ่านก่อน
+  // PORTAL_TUNNEL=1: เปิดหน้า เอกสารสแกนแหลมฉบัง ให้เข้าได้จากอินเทอร์เน็ต (มือถือไม่ต้องต่อ Wi-Fi บริษัท) ผ่าน Cloudflare Tunnel ต้องตั้งรหัสผ่านก่อน
   // ลิงก์สาธารณะเปลี่ยนทุกครั้งที่เปิดอุโมงค์ จึงสร้าง QR ใหม่ให้ทุกครั้ง (ไฟล์ที่ Desktop ถูกเขียนทับ)
   if (process.env.PORTAL_TUNNEL === '1') {
     if (!PUBLIC_MODE && ACCESS_CODE.length < 6) console.error('Tunnel: ไม่เปิดอุโมงค์ ต้องตั้ง PORTAL_ACCESS_CODE ยาวอย่างน้อย 6 ตัวอักษรก่อน');
@@ -301,14 +301,14 @@ app.listen(PORT, HOST, () => {
           await writeQrFiles({
             url: PUBLIC_MODE ? `${base}/lcb-scan` : `${base}/lcb-scan?k=${encodeURIComponent(ACCESS_CODE)}`,
             baseName: 'lcb-scan-qr-public',
-            copyName: 'QR เอกสารแสกนแหลมฉบัง (ใช้ได้ทุกที่)',
+            copyName: 'QR เอกสารสแกนแหลมฉบัง (ใช้ได้ทุกที่)',
             notes: ['ใช้ได้ทั้ง Wi-Fi และเน็ตมือถือ', 'ถ้าเครื่องที่รันโปรแกรมรีสตาร์ท ต้องใช้ QR ใหม่'],
           });
           fs.mkdirSync(path.join(__dirname, 'local-data'), { recursive: true });
           fs.writeFileSync(path.join(__dirname, 'local-data', 'tunnel-url.txt'), `${base}/lcb-scan\n`); // ลิงก์สาธารณะ (ไม่มีรหัส) เก็บไว้ดูบนเครื่องนี้
           // ทางลัดที่ Desktop ชี้ลิงก์ล่าสุดเสมอ (ลิงก์เปลี่ยนทุกครั้งที่เปิดอุโมงค์ จึงเขียนทับทุกรอบ) ไม่มีรหัสในลิงก์เมื่อเปิดโหมดสาธารณะ
           const dir = process.env.QR_COPY_DIR;
-          if (dir && fs.existsSync(dir)) fs.writeFileSync(path.join(dir, 'เอกสารแสกนแหลมฉบัง (ลิงก์ล่าสุด).url'), `[InternetShortcut]\r\nURL=${PUBLIC_MODE ? `${base}/lcb-scan` : `${base}/lcb-scan?k=${encodeURIComponent(ACCESS_CODE)}`}\r\n`);
+          if (dir && fs.existsSync(dir)) fs.writeFileSync(path.join(dir, 'เอกสารสแกนแหลมฉบัง (ลิงก์ล่าสุด).url'), `[InternetShortcut]\r\nURL=${PUBLIC_MODE ? `${base}/lcb-scan` : `${base}/lcb-scan?k=${encodeURIComponent(ACCESS_CODE)}`}\r\n`);
           console.log(`Tunnel: เปิดจากอินเทอร์เน็ตได้ที่ ${base}/lcb-scan (ต้องใส่รหัส) และสร้าง QR ใหม่แล้ว`);
         },
       });
@@ -317,11 +317,11 @@ app.listen(PORT, HOST, () => {
   // QR และทางลัดถาวร: ชี้ที่อยู่ถาวรของหน้าประตู ไม่เปลี่ยนแม้โปรแกรมรีสตาร์ท (สร้างทุกครั้งที่เริ่ม เผื่อไฟล์ถูกลบ)
   if (gateway.enabled()) {
     writeQrFiles({
-      url: gateway.permanentUrl(), baseName: 'lcb-scan-qr-permanent', copyName: 'QR เอกสารแสกนแหลมฉบัง (ถาวร)',
+      url: gateway.permanentUrl(), baseName: 'lcb-scan-qr-permanent', copyName: 'QR เอกสารสแกนแหลมฉบัง (ถาวร)',
       notes: ['ใช้ได้ทั้ง Wi-Fi และเน็ตมือถือ · ที่อยู่นี้ไม่เปลี่ยน', 'ถ้าเครื่องหลักปิดอยู่ จะเปิดไม่ได้จนกว่าจะเปิดเครื่อง'],
     }).catch((e) => console.error(`QR ถาวร: ${e.message}`));
     const dir = process.env.QR_COPY_DIR;
-    if (dir && fs.existsSync(dir)) fs.writeFileSync(path.join(dir, 'เอกสารแสกนแหลมฉบัง (ลิงก์ถาวร).url'), `[InternetShortcut]\r\nURL=${gateway.permanentUrl()}\r\n`);
+    if (dir && fs.existsSync(dir)) fs.writeFileSync(path.join(dir, 'เอกสารสแกนแหลมฉบัง (ลิงก์ถาวร).url'), `[InternetShortcut]\r\nURL=${gateway.permanentUrl()}\r\n`);
   }
   warmUp(); // เริ่มอ่าน Inbox ตั้งแต่เปิดเซิร์ฟเวอร์ ให้หน้าแรกไม่ต้องรอนาน
   scanSource.warmUp();

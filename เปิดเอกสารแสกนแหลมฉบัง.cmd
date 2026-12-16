@@ -1,5 +1,5 @@
 @echo off
-rem เปิดหน้า "เอกสารแสกนแหลมฉบัง" ของ Shipping Ops Portal (อ่าน classic Outlook จริง อ่านอย่างเดียว ข้อมูลอยู่บนเครื่องนี้)
+rem เปิดหน้า "เอกสารสแกนแหลมฉบัง" ของ Shipping Ops Portal (อ่าน classic Outlook จริง อ่านอย่างเดียว ข้อมูลอยู่บนเครื่องนี้)
 rem ปิดหน้าต่างสีดำที่เด้งขึ้นมาเมื่อเลิกใช้งาน เซิร์ฟเวอร์จะหยุดเอง
 rem ใช้ไฟล์ DEMO แทน Outlook: ตั้ง INBOX_SOURCE=demo ก่อนรัน
 chcp 65001 >nul
