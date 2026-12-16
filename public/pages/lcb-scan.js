@@ -75,6 +75,7 @@
         <td data-label="สถานะ">
           <span class="st st--ok">${CHECK}${esc(m.scanned_label)}</span>
           ${m.portal_status === 'verified' ? ` <span class="st st--ok">${CHECK}ตรงกับ portal</span>` : ''}
+          ${m.portal_status === 'corrected' ? ` <span class="st st--ok">${CHECK}ตรงกับ portal · แก้ตามกฎ</span>` : ''}
           ${fuzzy ? ` <span class="st st--flag">${FLAG}ใกล้เคียง · ตรวจเลข B/L</span>` : ''}
           ${m.needs_check ? ` <span class="st st--flag">${FLAG}${m.portal_status === 'unsure' || !m.bl ? 'ไม่แน่ใจ · ตรวจต้นฉบับ' : 'ต้องตรวจ'}</span>` : ''}
         </td>
@@ -87,8 +88,9 @@
             <figcaption>แผ่นที่ ${esc(p.sheet)} ในไฟล์แนบ${p.full ? ` · <a href="/api/lcb-scan/page/${esc(p.id)}/full" target="_blank" rel="noopener">เปิดดูทั้งหน้า</a>` : ''}</figcaption>
           </figure>`).join('')}</div>`
       : '';
-    const why = m.needs_check
-      ? `<tr class="why"><td colspan="4"><ul class="flags" aria-label="เหตุผลที่ต้องตรวจ">${m.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>${shots}</td></tr>`
+    const notes = (m.notes || []).length ? `<ul class="flags flags--note" aria-label="หมายเหตุ">${m.notes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '';
+    const why = (m.needs_check || notes)
+      ? `<tr class="why"><td colspan="4">${m.needs_check ? `<ul class="flags" aria-label="เหตุผลที่ต้องตรวจ">${m.checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}${notes}${shots}</td></tr>`
       : '';
     return main + why;
   }

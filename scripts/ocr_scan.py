@@ -77,7 +77,7 @@ def _rect(box):
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def find_bl_box(lines):
+def find_bl_box(lines, width=None):
     """คืน (x0, y0, x1, y1) ของข้อความเลข B/L ในหน้าเดียว หรือ None ถ้าหาไม่เจอ (ไม่เดา)"""
     def alnum(t):
         return sum(c.isalnum() for c in t)
@@ -100,12 +100,17 @@ def find_bl_box(lines):
                     cands.append((alnum(c["text"]), (cx0, cy0, cx1, cy1)))
             if cands:
                 return max(cands, key=lambda t: t[0])[1]
+    # หาป้าย B/L NO. ไม่เจอ (OCR อ่านป้ายเพี้ยน): ใช้บรรทัดที่หน้าตาเป็นเลข B/L ฝั่งขวาของหน้า บรรทัดบนสุด (แถว D/O NO. อยู่ต่ำกว่า)
+    if width:
+        vals = [c for c in lines if "box" in c and looks_value(c["text"]) and _rect(c["box"])[0] > 0.45 * width]
+        if vals:
+            return _rect(min(vals, key=lambda c: _rect(c["box"])[1])["box"])
     return None
 
 
 def box_reads(ocr, img, strip_lines):
     """อ่านกรอบเลข B/L ซ้ำหลายขนาด คืนรายการข้อความ (ว่างถ้าหาไม่เจอ)"""
-    r = find_bl_box(strip_lines)
+    r = find_bl_box(strip_lines, img.shape[1])
     if not r:
         return []
     x0, y0, x1, y1 = r
@@ -138,7 +143,7 @@ def main() -> None:
                 band = np.ascontiguousarray(img[: max(1, int(img.shape[0] * TOP_FRACTION))])
                 strip = read_lines(ocr, band, with_box=True)
                 boxes.append(box_reads(ocr, img, strip))
-                rr = find_bl_box(strip)
+                rr = find_bl_box(strip, img.shape[1])
                 rects.append([round(rr[0] / img.shape[1], 4), round(rr[1] / img.shape[0], 4), round(rr[2] / img.shape[1], 4), round(rr[3] / img.shape[0], 4)] if rr else None)
                 pages.append([{"text": l["text"], "confidence": l["confidence"]} for l in strip])
                 for v in VARIANTS:

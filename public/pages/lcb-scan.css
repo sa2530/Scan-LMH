@@ -170,3 +170,5 @@
 .shot img { display: block; width: 100%; height: auto; background: #EFF4F9; }
 .shot figcaption { padding: 6px 10px; font-size: .85rem; color: #0F2A8D; background: #EFF4F9; }
 .shot a { color: #0054A6; font-weight: 600; }
+.flags--note { border-color: #0054A6; background: #EFF4F9; color: #0F2A8D; }
+.flags--note li::before { color: #0054A6; }
