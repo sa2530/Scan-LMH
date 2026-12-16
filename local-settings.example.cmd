@@ -6,3 +6,6 @@ rem (ไม่บังคับ) โฟลเดอร์ชุดเรีย�
 rem set "SVMS_KIT_DIR=โฟลเดอร์ชุดเรียก portal API"
 rem (ไม่บังคับ) เปิดให้เข้าจากอินเทอร์เน็ตผ่าน Cloudflare Tunnel ต้องตั้ง PORTAL_ACCESS_CODE และมี tools\cloudflared\cloudflared.exe (ดาวน์โหลดจากหน้า releases ของ Cloudflare)
 rem set "PORTAL_TUNNEL=1"
+rem (ไม่บังคับ) หน้าประตูถาวรบน GitHub Pages: โคลนรีโปหน้าประตูของคุณไว้ที่ GATEWAY_REPO_DIR แล้วตั้ง GATEWAY_URL เป็นที่อยู่ถาวร (ดู README)
+rem set "GATEWAY_REPO_DIR=%~dp0tools\gateway-repo"
+rem set "GATEWAY_URL=https://ชื่อบัญชี.github.io/ชื่อรีโป/"

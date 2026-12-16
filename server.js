@@ -17,6 +17,7 @@ const { createInboxSource } = require('./lib/inboxsource');
 const { buildLcbScan } = require('./lib/lcbscan');
 const blMaster = require('./lib/blmaster');
 const tunnel = require('./lib/tunnel');
+const gateway = require('./lib/gateway');
 const { writeQrFiles } = require('./lib/qrfiles');
 const outlookScan = require('./lib/outlookscan');
 const { createScanSource } = require('./lib/scansource');
@@ -41,7 +42,7 @@ const LAN_MODE = !LOOPBACK_HOSTS.includes(HOST);
 const PUBLIC_MODE = process.env.PORTAL_PUBLIC === '1';
 const SESSION_TOKEN = crypto.createHash('sha256').update(`portal-session:${ACCESS_CODE}`).digest('hex'); // ค่าในคุกกี้ของคนที่สแกน QR (เปลี่ยนรหัส = ต้องสแกน QR ใหม่)
 const isLoopbackAddr = (a) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(a);
-const REMOTE_ALLOWED = new Set(['/lcb-scan', '/api/lcb-scan', '/styles.css', '/pages/lcb-scan.css', '/pages/lcb-scan.js']);
+const REMOTE_ALLOWED = new Set(['/healthz', '/lcb-scan', '/api/lcb-scan', '/styles.css', '/pages/lcb-scan.css', '/pages/lcb-scan.js']);
 // คำขอที่ผ่านอุโมงค์/พร็อกซี (เช่น Cloudflare Tunnel) ต่อเข้ามาจาก 127.0.0.1 แต่ไม่ใช่เครื่องนี้ ต้องนับเป็นเครื่องอื่นเสมอ (มีหัว cf-/x-forwarded)
 const viaProxy = (req) => Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for'] || req.headers.forwarded);
 const clientIp = (req) => String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress);
@@ -181,6 +182,8 @@ if (true) { // ตรวจทุกคำขอ: เครื่องนี้
     next();
   });
 }
+// หน้าประตูถาวร (GitHub Pages) ถามว่าเครื่องนี้ตอบอยู่ไหมก่อนพาไปหน้าจริง ไม่มีข้อมูลใด ๆ ในคำตอบ
+app.get('/healthz', (req, res) => { res.set({ 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }); res.type('text/plain').send('ok'); });
 // ข้อมูลจากจดหมายจริงห้ามถูกแคชโดยเบราว์เซอร์หรือพร็อกซี
 app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -283,6 +286,18 @@ app.listen(PORT, HOST, () => {
       tunnel.start({
         port: PORT,
         onUrl: async (base) => {
+          if (gateway.enabled()) { // มีหน้าประตูถาวร: อัปเดตลิงก์ปัจจุบันขึ้นรีโป ไม่ต้องสร้าง QR ใหม่ (QR ถาวรสร้างไว้ตอนเริ่มโปรแกรมแล้ว)
+            const t0 = Date.now();
+            if (!(await gateway.edgeReady(new URL(base).hostname))) { // ลิงก์ที่ได้ยังใช้ไม่ได้จริง: ไม่ประกาศ เปิดอุโมงค์ใหม่
+              console.error('Gateway: ลิงก์อุโมงค์ยังใช้ไม่ได้ใน 20 นาที เปิดอุโมงค์ใหม่');
+              tunnel.restart();
+              return;
+            }
+            await gateway.publish(`${base}/lcb-scan`).then(() => console.log(`Gateway: อัปเดตลิงก์ล่าสุดขึ้น ${gateway.permanentUrl()} แล้ว (${Math.round((Date.now() - t0) / 1000)} วินาที)`)).catch((e) => console.error(`Gateway: อัปเดตลิงก์ไม่สำเร็จ (${e.message})`));
+            fs.mkdirSync(path.join(__dirname, 'local-data'), { recursive: true });
+            fs.writeFileSync(path.join(__dirname, 'local-data', 'tunnel-url.txt'), `${base}/lcb-scan\n`);
+            return;
+          }
           await writeQrFiles({
             url: PUBLIC_MODE ? `${base}/lcb-scan` : `${base}/lcb-scan?k=${encodeURIComponent(ACCESS_CODE)}`,
             baseName: 'lcb-scan-qr-public',
@@ -291,10 +306,22 @@ app.listen(PORT, HOST, () => {
           });
           fs.mkdirSync(path.join(__dirname, 'local-data'), { recursive: true });
           fs.writeFileSync(path.join(__dirname, 'local-data', 'tunnel-url.txt'), `${base}/lcb-scan\n`); // ลิงก์สาธารณะ (ไม่มีรหัส) เก็บไว้ดูบนเครื่องนี้
+          // ทางลัดที่ Desktop ชี้ลิงก์ล่าสุดเสมอ (ลิงก์เปลี่ยนทุกครั้งที่เปิดอุโมงค์ จึงเขียนทับทุกรอบ) ไม่มีรหัสในลิงก์เมื่อเปิดโหมดสาธารณะ
+          const dir = process.env.QR_COPY_DIR;
+          if (dir && fs.existsSync(dir)) fs.writeFileSync(path.join(dir, 'เอกสารแสกนแหลมฉบัง (ลิงก์ล่าสุด).url'), `[InternetShortcut]\r\nURL=${PUBLIC_MODE ? `${base}/lcb-scan` : `${base}/lcb-scan?k=${encodeURIComponent(ACCESS_CODE)}`}\r\n`);
           console.log(`Tunnel: เปิดจากอินเทอร์เน็ตได้ที่ ${base}/lcb-scan (ต้องใส่รหัส) และสร้าง QR ใหม่แล้ว`);
         },
       });
     }
+  }
+  // QR และทางลัดถาวร: ชี้ที่อยู่ถาวรของหน้าประตู ไม่เปลี่ยนแม้โปรแกรมรีสตาร์ท (สร้างทุกครั้งที่เริ่ม เผื่อไฟล์ถูกลบ)
+  if (gateway.enabled()) {
+    writeQrFiles({
+      url: gateway.permanentUrl(), baseName: 'lcb-scan-qr-permanent', copyName: 'QR เอกสารแสกนแหลมฉบัง (ถาวร)',
+      notes: ['ใช้ได้ทั้ง Wi-Fi และเน็ตมือถือ · ที่อยู่นี้ไม่เปลี่ยน', 'ถ้าเครื่องหลักปิดอยู่ จะเปิดไม่ได้จนกว่าจะเปิดเครื่อง'],
+    }).catch((e) => console.error(`QR ถาวร: ${e.message}`));
+    const dir = process.env.QR_COPY_DIR;
+    if (dir && fs.existsSync(dir)) fs.writeFileSync(path.join(dir, 'เอกสารแสกนแหลมฉบัง (ลิงก์ถาวร).url'), `[InternetShortcut]\r\nURL=${gateway.permanentUrl()}\r\n`);
   }
   warmUp(); // เริ่มอ่าน Inbox ตั้งแต่เปิดเซิร์ฟเวอร์ ให้หน้าแรกไม่ต้องรอนาน
   scanSource.warmUp();
