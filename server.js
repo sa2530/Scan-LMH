@@ -300,6 +300,9 @@ app.listen(PORT, HOST, () => {
   if (process.env.PORTAL_TUNNEL === '1') {
     if (!PUBLIC_MODE && ACCESS_CODE.length < 6) console.error('Tunnel: ไม่เปิดอุโมงค์ ต้องตั้ง PORTAL_ACCESS_CODE ยาวอย่างน้อย 6 ตัวอักษรก่อน');
     else {
+      require('./lib/keepawake').start(); // กันเครื่องหลับ (หลับ = อุโมงค์หลุด)
+      // เฝ้าลิงก์ตลอดเวลา: ถ้าอุโมงค์ตาย (เช่นเครื่องหลับแล้วตื่น) เปิดใหม่เอง ไม่ต้องรอคนมาเห็นว่าหน้าเปิดไม่ได้
+      if (gateway.enabled()) tunnel.watch((u) => gateway.edgeReady(new URL(u).hostname, 2000));
       tunnel.start({
         port: PORT,
         onUrl: async (base) => {
