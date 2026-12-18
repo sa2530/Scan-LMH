@@ -48,7 +48,10 @@ const REMOTE_ALLOWED = new Set(['/healthz', '/lcb-scan', '/api/lcb-scan', '/styl
 // ภาพหน้าที่ไม่แน่ใจ: คนนอก (LAN/อุโมงค์) เห็นเฉพาะภาพตัดช่อง B/L NO. ภาพทั้งหน้ามีชื่อบริษัท/ที่อยู่ของลูกค้า เปิดได้เฉพาะบนเครื่องนี้โดยตรง
 const PAGE_IMG = /^\/api\/lcb-scan\/page\/(SC-[0-9a-f]{8}-p\d{1,3})\/(crop|full)$/;
 const remoteOk = (p) => REMOTE_ALLOWED.has(p) || (PAGE_IMG.test(p) && p.endsWith('/crop'));
-const viaProxy = (req) => Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for'] || req.headers.forwarded);
+// พร็อกซีบางตัว (เช่น Tailscale Funnel, ngrok) อาจไม่ใส่หัว x-forwarded เสมอไป จึงนับเป็นคำขอจากข้างนอกด้วยถ้าชื่อเว็บ (Host) ที่ขอไม่ใช่ localhost
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/i;
+const viaProxy = (req) => Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for'] || req.headers.forwarded)
+  || !LOCAL_HOST.test(String(req.headers.host || '').replace(/:\d+$/, ''));
 const clientIp = (req) => String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress);
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
 const fails = new Map(); // ip → { n, until } กันการเดารหัส: ผิด 5 ครั้งรอ 1 นาที
@@ -64,7 +67,8 @@ function readData(name) {
 
 const { getInbox, warmUp, peekInbox } = createInboxSource({ env: process.env, readData, readOutlookInbox });
 // จดหมายสแกนจาก FAXIMILE (อ่านไฟล์แนบด้วย OCR บนเครื่อง) ใช้แหล่งแยกจาก Inbox ข้อความ แต่ยึดกติกา 7 วันและถอยไปไฟล์ DEMO เหมือนกัน
-const scanSource = createScanSource({ env: process.env, readData, scanner: outlookScan });
+pageImages.init(path.join(__dirname, 'local-data', 'scan-crops')); // ภาพช่อง B/L ของแถวที่ต้องตรวจ เก็บในเครื่อง เปิดใหม่แล้วยังดูได้
+const scanSource = createScanSource({ env: process.env, readData, scanner: outlookScan, cacheFile: path.join(__dirname, 'local-data', 'scan-cache.json') });
 
 // ทะเบียนโมดูล: หน้าไหนมีไฟล์ public/pages/<slug>.html แล้วจะเปิดใช้เองอัตโนมัติ
 // โมดูลใหม่แค่เพิ่มไฟล์หน้า ไม่ต้องแก้หน้าแรก
@@ -233,6 +237,17 @@ route('home', (inbox) => {
   };
 });
 
+// เวลาตรวจอีเมลล่าสุด (เวลาของเครื่องนี้) เช่น "10:42 น." หรือ "17 ธ.ค. 10:42 น." ถ้าไม่ใช่วันนี้
+function checkedLabel(iso) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return undefined;
+  const p2 = (n) => String(n).padStart(2, '0');
+  const t = `${p2(d.getHours())}:${p2(d.getMinutes())} น.`;
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return t;
+  return `${d.getDate()} ${['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][d.getMonth()]} ${t}`;
+}
+
 // เอกสารสแกนแหลมฉบัง: ค้นหาด้วยเลข B/L ทำที่หน้าเว็บ (ข้อมูลทั้ง 7 วันมีไม่กี่แถว)
 app.get('/api/lcb-scan', async (req, res) => {
   try {
@@ -243,6 +258,8 @@ app.get('/api/lcb-scan', async (req, res) => {
     out.source = scan.source_text;
     out.inbox_source = scan.source;
     out.notice = scan.notice || undefined;
+    out.warn = scan.warn || undefined;
+    out.checked_label = checkedLabel(scan.checked_at);
     // บอกหน้าเว็บว่าแผ่นไหนมีภาพให้ดู (ภาพทั้งหน้าเฉพาะคำขอจากเครื่องนี้โดยตรง)
     const local = isLoopbackAddr(req.socket.remoteAddress) && !viaProxy(req);
     out.items.forEach((it) => { it.check_pages = (it.check_pages || []).map((p) => ({ ...p, crop: pageImages.has(p.id, 'crop'), full: local && pageImages.has(p.id, 'full') })).filter((p) => p.crop); });
@@ -297,10 +314,18 @@ app.listen(PORT, HOST, () => {
   }
   // PORTAL_TUNNEL=1: เปิดหน้า เอกสารสแกนแหลมฉบัง ให้เข้าได้จากอินเทอร์เน็ต (มือถือไม่ต้องต่อ Wi-Fi บริษัท) ผ่าน Cloudflare Tunnel ต้องตั้งรหัสผ่านก่อน
   // ลิงก์สาธารณะเปลี่ยนทุกครั้งที่เปิดอุโมงค์ จึงสร้าง QR ใหม่ให้ทุกครั้ง (ไฟล์ที่ Desktop ถูกเขียนทับ)
-  if (process.env.PORTAL_TUNNEL === '1') {
+  // PORTAL_FIXED_URL: ที่อยู่สาธารณะแบบชื่อคงที่ (เช่น https://เครื่อง.xxxx.ts.net จาก Tailscale Funnel) ไม่ต้องใช้ Cloudflare quick tunnel ที่เปลี่ยนลิงก์ทุกครั้ง
+  // หน้าประตูถาวรเดิม (GitHub Pages) จะถูกชี้มาที่ที่อยู่นี้ให้ จึงใช้ QR/ลิงก์ถาวรเดิมต่อได้
+  require('./lib/keepawake').start(); // กันเครื่องหลับ (เครื่องหลับ = เปิดหน้าจากข้างนอกไม่ได้) ใช้ทั้งโหมดอุโมงค์และลิงก์ชื่อคงที่
+  const FIXED_URL = String(process.env.PORTAL_FIXED_URL || '').trim().replace(/\/+$/, '');
+  if (FIXED_URL) {
+    console.log(`Fixed URL: เปิดจากอินเทอร์เน็ตที่ ${FIXED_URL}/lcb-scan (ไม่เปิด Cloudflare quick tunnel)`);
+    fs.mkdirSync(path.join(__dirname, 'local-data'), { recursive: true });
+    fs.writeFileSync(path.join(__dirname, 'local-data', 'tunnel-url.txt'), `${FIXED_URL}/lcb-scan\n`);
+    if (gateway.enabled()) gateway.publish(`${FIXED_URL}/lcb-scan`).then(() => console.log('Gateway: ชี้หน้าประตูถาวรมาที่ลิงก์ชื่อคงที่แล้ว')).catch((e) => console.error(`Gateway: อัปเดตลิงก์ไม่สำเร็จ (${e.message})`));
+  } else if (process.env.PORTAL_TUNNEL === '1') {
     if (!PUBLIC_MODE && ACCESS_CODE.length < 6) console.error('Tunnel: ไม่เปิดอุโมงค์ ต้องตั้ง PORTAL_ACCESS_CODE ยาวอย่างน้อย 6 ตัวอักษรก่อน');
     else {
-      require('./lib/keepawake').start(); // กันเครื่องหลับ (หลับ = อุโมงค์หลุด)
       // เฝ้าลิงก์ตลอดเวลา: ถ้าอุโมงค์ตาย (เช่นเครื่องหลับแล้วตื่น) เปิดใหม่เอง ไม่ต้องรอคนมาเห็นว่าหน้าเปิดไม่ได้
       if (gateway.enabled()) tunnel.watch((u) => gateway.edgeReady(new URL(u).hostname, 2000));
       tunnel.start({
@@ -349,9 +374,9 @@ app.listen(PORT, HOST, () => {
   if (process.env.SVMS_KIT_DIR) {
     const syncMaster = () => blMaster.sync().then((r) => console.log(`B/L portal: ${r}`));
     syncMaster();
-    setInterval(syncMaster, Number(process.env.SCAN_REFRESH_MINUTES || 15) * 60 * 1000).unref();
+    setInterval(syncMaster, Number(process.env.SCAN_REFRESH_MINUTES || 15) * 60 * 1000).unref(); // เลข B/L จาก portal ไม่ต้องถี่ ใช้ 15 นาที
   }
-  // อัปเดตจดหมายสแกนจาก FAXIMILE (Inbox และ DO LCH) ทุก SCAN_REFRESH_MINUTES นาที (ค่าเริ่มต้น 15) ตราบที่เซิร์ฟเวอร์เปิดอยู่
-  const everyMin = Number(process.env.SCAN_REFRESH_MINUTES || 15);
+  // อัปเดตจดหมายสแกนจาก FAXIMILE (Inbox และ DO LCH) ทุก SCAN_REFRESH_MINUTES นาที (ค่าเริ่มต้น 5) ตราบที่เซิร์ฟเวอร์เปิดอยู่
+  const everyMin = Number(process.env.SCAN_REFRESH_MINUTES || 5); // ตรวจรายชื่ออีเมลเร็ว (ไม่กี่วินาที) อ่าน OCR เฉพาะฉบับใหม่
   if (scanSource.schedule(everyMin * 60 * 1000)) console.log(`Scan: ตรวจจดหมาย FAXIMILE ใหม่ทุก ${everyMin} นาที`);
 });

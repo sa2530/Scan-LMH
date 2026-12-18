@@ -178,8 +178,9 @@
     $('rangeText').textContent = `กำลังแสดงเอกสารที่สแกนย้อนหลัง ${d.window_days} วัน`;
     const n = $('notice');
     if (d.notice) { n.hidden = false; n.textContent = `${d.notice} จึงแสดงข้อมูล DEMO แทน`; }
+    else if (d.warn) { n.hidden = false; n.textContent = d.warn; }
     else n.hidden = true; // ข้อความเตือน OCR ตัดออกแล้ว: แถวที่ไม่แน่ใจมีป้ายและเหตุผลบอกอยู่ในตารางเอง
-    $('foot').textContent = `ข้อมูล: ${d.source}`;
+    $('foot').textContent = `ข้อมูล: ${d.source}${d.checked_label ? ` · ตรวจอีเมลล่าสุด ${d.checked_label}` : ''}`;
   }
 
   // ดึงข้อมูลรอบเดียว ถ้ายังอ่านเบื้องหลังไม่เสร็จจะถามซ้ำทุก 2.5 วินาที
@@ -217,6 +218,6 @@
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) { $('q').value = q0; verdictFor = key(q0); }
   load(7);
-  // หน้าที่เปิดค้างไว้ดึงข้อมูลใหม่ทุก 15 นาที (เซิร์ฟเวอร์ตรวจอีเมลใหม่ทุก 15 นาทีเช่นกัน) ข้ามถ้ากำลังอ่านอยู่
-  setInterval(() => { if (!running() && !document.hidden) load(currentDays); }, 15 * 60 * 1000);
+  // หน้าที่เปิดค้างไว้ถามผลใหม่ทุก 1 นาที (เซิร์ฟเวอร์ตอบจากผลที่จำไว้ทันที และตรวจอีเมลใหม่เบื้องหลังทุกไม่กี่นาที) ข้ามถ้ากำลังอ่านอยู่
+  setInterval(() => { if (!running() && !document.hidden) load(currentDays); }, 60 * 1000);
 })();

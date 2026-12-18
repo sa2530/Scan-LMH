@@ -9,3 +9,5 @@ rem set "PORTAL_TUNNEL=1"
 rem (ไม่บังคับ) หน้าประตูถาวรบน GitHub Pages: โคลนรีโปหน้าประตูของคุณไว้ที่ GATEWAY_REPO_DIR แล้วตั้ง GATEWAY_URL เป็นที่อยู่ถาวร (ดู README)
 rem set "GATEWAY_REPO_DIR=%~dp0tools\gateway-repo"
 rem set "GATEWAY_URL=https://ชื่อบัญชี.github.io/ชื่อรีโป/"
+rem (ไม่บังคับ) ลิงก์สาธารณะชื่อคงที่ เช่นจาก Tailscale Funnel (tailscale funnel --bg 3000) ตั้งแล้วโปรแกรมไม่เปิด Cloudflare quick tunnel และชี้หน้าประตูถาวรมาที่ลิงก์นี้ให้
+rem set "PORTAL_FIXED_URL=https://ชื่อเครื่อง.xxxx.ts.net"
