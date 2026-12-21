@@ -43,7 +43,7 @@ const LAN_MODE = !LOOPBACK_HOSTS.includes(HOST);
 const PUBLIC_MODE = process.env.PORTAL_PUBLIC === '1';
 const SESSION_TOKEN = crypto.createHash('sha256').update(`portal-session:${ACCESS_CODE}`).digest('hex'); // ค่าในคุกกี้ของคนที่สแกน QR (เปลี่ยนรหัส = ต้องสแกน QR ใหม่)
 const isLoopbackAddr = (a) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(a);
-const REMOTE_ALLOWED = new Set(['/healthz', '/lcb-scan', '/api/lcb-scan', '/styles.css', '/pages/lcb-scan.css', '/pages/lcb-scan.js']);
+const REMOTE_ALLOWED = new Set(['/healthz', '/lcb-scan', '/api/lcb-scan', '/styles.css', '/pages/lcb-scan.css', '/pages/lcb-scan.js', '/sw.js']);
 // คำขอที่ผ่านอุโมงค์/พร็อกซี (เช่น Cloudflare Tunnel) ต่อเข้ามาจาก 127.0.0.1 แต่ไม่ใช่เครื่องนี้ ต้องนับเป็นเครื่องอื่นเสมอ (มีหัว cf-/x-forwarded)
 // ภาพหน้าที่ไม่แน่ใจ: คนนอก (LAN/อุโมงค์) เห็นเฉพาะภาพตัดช่อง B/L NO. ภาพทั้งหน้ามีชื่อบริษัท/ที่อยู่ของลูกค้า เปิดได้เฉพาะบนเครื่องนี้โดยตรง
 const PAGE_IMG = /^\/api\/lcb-scan\/page\/(SC-[0-9a-f]{8}-p\d{1,3})\/(crop|full)$/;

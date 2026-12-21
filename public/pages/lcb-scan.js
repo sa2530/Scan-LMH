@@ -10,6 +10,16 @@
   let timer = null;
   const MAX_ROWS = 150; // ตารางแสดงสูงสุดกี่แถวต่อครั้ง (ที่เหลือใช้ช่องค้นหา)
   const MORE_DAYS = 30; // ปุ่มค้นหาย้อนหลัง
+  let offline = false; // ตอนนี้ติดต่อเครื่องหลักไม่ได้ (แสดงข้อมูลที่บันทึกไว้ล่าสุดแทน)
+  let busy = false;
+  let lastOkAt = null; // เวลาที่ดึงข้อมูลสำเร็จครั้งล่าสุด
+  const STORE_KEY = 'lcbScan:last:7';
+  const RETRY_MS = 30 * 1000; // ติดต่อไม่ได้: ลองใหม่เองทุก 30 วินาที
+  const FETCH_MS = 45 * 1000;
+  const whenLabel = (ms) => new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
+  // ข้อมูลล่าสุดเก็บในเบราว์เซอร์ของผู้ดูเอง เปิดหน้าใหม่/เครื่องหลักปิดอยู่ก็ยังเห็นข้อมูลล่าสุดที่เคยดึงได้
+  const saveLast = (d) => { if (currentDays === 7) { try { localStorage.setItem(STORE_KEY, JSON.stringify({ at: lastOkAt, data: d })); } catch (e) { /* เต็ม/ปิดการเก็บ ข้าม */ } } };
+  const loadLast = () => { try { const j = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return j && j.data && Array.isArray(j.data.items) && j.at ? j : null; } catch (e) { return null; } };
   let verdictFor = null; // กดตรวจสอบเลข B/L ไหนไว้ (ผลสรุปแสดงเมื่อคำค้นยังเป็นเลขเดิม)
 
   // OCR อาจอ่านตัวเลขคลาดเคลื่อน (เช่น 0↔9) ถ้าไม่พบเลขตรงตัว ให้หาเลขที่ต่างไม่เกิน ~20% ของความยาวที่พิมพ์ (ต้องพิมพ์ตั้งแต่ 8 ตัว)
@@ -112,6 +122,9 @@
       v.innerHTML = exact.length === 1
         ? `<b>${TICK}ตรวจสอบแล้ว: B/L ${esc(m.bl)} ส่งไปแหลมฉบังแล้ว</b><p>ส่งเมื่อ ${esc(m.scanned_at_label)}${sheetList(m) ? ` · ${esc(sheetOf(m))}` : ''}${warn ? ' · เลขอ่านไม่ชัด ตรวจกับต้นฉบับ' : ''}${esc(ocr)}</p>`
         : `<b>${TICK}ตรวจสอบแล้ว: พบ ${exact.length} ใบ B/L ที่ตรงกับ “${esc(raw.trim())}” ส่งไปแหลมฉบังแล้ว</b><p>ดูวัน เวลา และแผ่นที่ในตารางด้านล่าง${warn ? ' · มีเลขที่อ่านไม่ชัด ตรวจกับต้นฉบับ' : ''}${esc(ocr)}</p>`;
+    } else if (offline) {
+      v.className = 'verdict verdict--warn';
+      v.innerHTML = `<b>${FLAG}ยังไม่พบ B/L “${esc(raw.trim())}” ในข้อมูลที่บันทึกไว้เมื่อ ${esc(lastOkAt ? whenLabel(lastOkAt) : '-')}</b><p>ตอนนี้ติดต่อเครื่องหลักไม่ได้ ผลที่ไม่พบอาจยังไม่ใช่ข้อมูลล่าสุด หน้านี้จะลองเชื่อมต่อและอัปเดตเอง</p>`;
     } else if (running()) {
       v.className = 'verdict';
       v.innerHTML = `<b>ยังตรวจสอบไม่เสร็จ: อ่านเอกสารแล้ว ${p.done}/${p.total} ฉบับ</b><p>ยังไม่พบ B/L นี้ในส่วนที่อ่านแล้ว ผลจะอัปเดตเองเมื่ออ่านครบ</p>`;
@@ -183,17 +196,43 @@
     $('foot').textContent = `ข้อมูล: ${d.source}${d.checked_label ? ` · ตรวจอีเมลล่าสุด ${d.checked_label}` : ''}`;
   }
 
-  // ดึงข้อมูลรอบเดียว ถ้ายังอ่านเบื้องหลังไม่เสร็จจะถามซ้ำทุก 2.5 วินาที
+  function showOffline() {
+    offline = true;
+    if (data) data.progress = { ...data.progress, running: false }; // ไม่ค้างสถานะ "กำลังอ่าน" ของข้อมูลเก่า
+    const n = $('notice');
+    n.hidden = false;
+    n.textContent = data
+      ? `ตอนนี้ติดต่อเครื่องหลักไม่ได้ (อาจปิดเครื่องอยู่) แสดงข้อมูลที่บันทึกไว้เมื่อ ${lastOkAt ? whenLabel(lastOkAt) : '-'} · หน้านี้เปิดค้างไว้ได้ จะเชื่อมต่อและอัปเดตเองเมื่อเครื่องหลักกลับมา`
+      : 'ตอนนี้ติดต่อเครื่องหลักไม่ได้ (อาจปิดเครื่องอยู่) และยังไม่มีข้อมูลที่บันทึกไว้ในเครื่องนี้ · หน้านี้เปิดค้างไว้ได้ จะเชื่อมต่อเองเมื่อเครื่องหลักกลับมา';
+    $('progress').hidden = true;
+    if (!data) $('finderHint').textContent = 'รอเชื่อมต่อเครื่องหลัก …';
+  }
+
+  // ดึงข้อมูลรอบเดียว ถ้ายังอ่านเบื้องหลังไม่เสร็จจะถามซ้ำทุก 2.5 วินาที ติดต่อไม่ได้จะเก็บข้อมูลเดิมไว้และลองใหม่เองทุก 30 วินาที
   async function load(days) {
+    if (busy) return;
+    busy = true;
     clearTimeout(timer);
     currentDays = days;
+    const ctl = new AbortController();
+    const abort = setTimeout(() => ctl.abort(), FETCH_MS);
     try {
-      const r = await fetch(`/api/lcb-scan?days=${days}`);
+      const r = await fetch(`/api/lcb-scan?days=${days}`, { signal: ctl.signal, cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
-      apply(await r.json());
+      const d = await r.json();
+      if (!d || !Array.isArray(d.items) || !d.progress) throw new Error('bad');
+      lastOkAt = Date.now();
+      offline = false;
+      apply(d);
+      saveLast(d);
     } catch (e) {
-      $('finderHint').textContent = 'อ่านข้อมูลไม่ได้ ตรวจว่าเซิร์ฟเวอร์ทำงานอยู่';
+      showOffline();
+      if (data) render();
+      timer = setTimeout(() => load(currentDays), RETRY_MS);
       return;
+    } finally {
+      clearTimeout(abort);
+      busy = false;
     }
     render();
     if (running()) timer = setTimeout(() => load(currentDays), 2500);
@@ -217,7 +256,23 @@
 
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) { $('q').value = q0; verdictFor = key(q0); }
+  // เปิดหน้าแล้วโชว์ข้อมูลที่บันทึกไว้ครั้งก่อนทันที (ระหว่างรอเครื่องหลักตอบ) แล้วค่อยอัปเดตเมื่อดึงข้อมูลใหม่ได้
+  const saved = loadLast();
+  if (saved) {
+    data = saved.data;
+    data.progress = { ...data.progress, running: false };
+    lastOkAt = saved.at;
+    apply(data);
+    $('notice').hidden = false;
+    $('notice').textContent = `แสดงข้อมูลที่บันทึกไว้เมื่อ ${whenLabel(saved.at)} · กำลังเชื่อมต่อเครื่องหลักเพื่ออัปเดต`;
+    render();
+  }
   load(7);
   // หน้าที่เปิดค้างไว้ถามผลใหม่ทุก 1 นาที (เซิร์ฟเวอร์ตอบจากผลที่จำไว้ทันที และตรวจอีเมลใหม่เบื้องหลังทุกไม่กี่นาที) ข้ามถ้ากำลังอ่านอยู่
-  setInterval(() => { if (!running() && !document.hidden) load(currentDays); }, 60 * 1000);
+  setInterval(() => { if (!busy && !running() && !document.hidden) load(currentDays); }, 60 * 1000);
+  // กลับมาเปิดหน้า (เช่น มือถือที่พักหน้าจอไว้) หรือเน็ตกลับมา: ดึงข้อมูลใหม่ทันที ไม่ต้องรอรอบ
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(currentDays); });
+  window.addEventListener('online', () => load(currentDays));
+  // เก็บโครงหน้าไว้ในเบราว์เซอร์ ให้หน้าที่เปิดค้างไว้/เปิดใหม่ยังขึ้นได้แม้เครื่องหลักปิด (ใช้ได้เมื่อเปิดผ่านลิงก์ https หรือ localhost)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
